@@ -1,0 +1,921 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/llm-model-card/1.1.0/model-card.schema.json",
+  "title": "LLM Model Card Schema",
+  "description": "Canonical machine-readable schema for the LLM Model Card. This is the single source of truth: the master YAML instance is authored against this schema, and the Word, Excel, Markdown, and JSON renderers all generate from a validated instance rather than being edited independently. Every property carries a description (what it is), x-guidance (how to complete it), x-standardRefs (which clause of which standard it satisfies), and x-visibility (which renderers may disclose it). EU AI Act citations are anchored to Annex XI/XII and Article 55, the correct obligations for a general-purpose AI model considered on its own; Annex IV (high-risk AI system documentation) is scoped to the optional addendum at the end of this schema. Independent assurance findings are captured in the assurance section, distinct from the named section reviewers in ownership.reviewers.",
+  "type": "object",
+  "schema_version": "1.1.0",
+  "required": [
+    "schema_version",
+    "model_identity",
+    "ownership",
+    "pedigree",
+    "intended_use",
+    "data_provenance",
+    "training_record",
+    "evaluation",
+    "risk_and_controls",
+    "human_oversight",
+    "monitoring",
+    "evidence_index"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "The version of THIS schema that the instance was authored against, not the model's own version.",
+      "x-guidance": "Copy the schema_version from the top of this file. Renderers use this to warn if an instance predates a breaking schema change.",
+      "x-standardRefs": ["ISO/IEC 42001 documented information (version control)"],
+      "x-visibility": "internal"
+    },
+
+    "model_identity": {
+      "type": "object",
+      "description": "Identity, version, and release status of the model artifact.",
+      "additionalProperties": false,
+      "required": ["model_id", "model_name", "version", "lifecycle_status", "release_date", "distribution_method", "risk_tier", "confidentiality"],
+      "properties": {
+        "model_id": {
+          "type": "string",
+          "pattern": "^MOD-[0-9]{4}-[A-Z0-9-]+$",
+          "description": "Unique internal registration string.",
+          "x-guidance": "Assign at intake gate (see the Completion Instructions Guide's lifecycle-gate schedule) and never change it, even across major version bumps — version changes go in the version field, not here.",
+          "x-standardRefs": ["ISO/IEC 42001 documented information", "NIST AI RMF GOVERN — inventory"],
+          "x-visibility": "internal"
+        },
+        "model_name": {
+          "type": "string",
+          "description": "Canonical, human-readable model name.",
+          "x-guidance": "Use the name as it will appear on any public card — do not use an internal codename here if the model will ever be released publicly.",
+          "x-standardRefs": ["Hugging Face model metadata"],
+          "x-visibility": "public"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+          "description": "Semantic version of the model artifact itself.",
+          "x-guidance": "Increment the major version for retraining or architecture changes, minor for fine-tunes on the same base, patch for quantizations or non-substantive packaging changes.",
+          "x-standardRefs": ["Hugging Face version linking"],
+          "x-visibility": "public"
+        },
+        "lifecycle_status": {
+          "type": "string",
+          "enum": ["Ideation", "In-Development", "Validation", "Approved-Production", "Deprecated", "Retired"],
+          "description": "Current position in the model lifecycle.",
+          "x-guidance": "Update this at every lifecycle gate; do not leave a model marked Approved-Production after a retirement decision has been made even if decommissioning is still in progress — use Deprecated during the transition.",
+          "x-standardRefs": ["ISO/IEC 42001 lifecycle", "NIST AI RMF GOVERN"],
+          "x-visibility": "internal"
+        },
+        "release_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Date this version was or will be released.",
+          "x-guidance": "Use the date of intended production availability, not the date the card was drafted.",
+          "x-standardRefs": ["EU AI Act Annex XI §1(c)"],
+          "x-visibility": "public"
+        },
+        "distribution_method": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["api", "download", "package", "embedded"] },
+          "minItems": 1,
+          "description": "How the model is made available.",
+          "x-guidance": "List every method that applies; a model can be both API-served and available for download.",
+          "x-standardRefs": ["EU AI Act Annex XI §1(c)"],
+          "x-visibility": "public"
+        },
+        "risk_tier": {
+          "type": "string",
+          "enum": ["Tier 0", "Tier 1", "Tier 2", "Tier 3", "Tier 4"],
+          "description": "Tier 0 = minimal risk, Tier 4 = critical / unacceptable risk.",
+          "x-guidance": "Set this from your organization's risk-scoring model, not from a self-assessment by the model owner — it should come from the risk/governance reviewer named in the ownership section.",
+          "x-standardRefs": ["ISO/IEC 23894 risk classification", "NIST AI RMF GOVERN"],
+          "x-visibility": "internal"
+        },
+        "confidentiality": {
+          "type": "string",
+          "enum": ["Public", "Internal", "Restricted", "Regulator-on-request"],
+          "description": "Default confidentiality ceiling for the card as a whole; individual fields can be more restrictive via their own x-visibility, but never less restrictive than this.",
+          "x-guidance": "Set once at intake and revisit at pre-release approval. This is what the Markdown/public-JSON renderer checks before deciding whether to emit the card at all.",
+          "x-standardRefs": ["Internal governance construct"],
+          "x-visibility": "internal"
+        }
+      }
+    },
+
+    "ownership": {
+      "type": "object",
+      "description": "Accountable owners and the approval record.",
+      "additionalProperties": false,
+      "required": ["business_owner", "technical_owner", "reviewers", "approval"],
+      "properties": {
+        "business_owner": {
+          "type": "string",
+          "description": "Executive or business-unit manager accountable for outcomes.",
+          "x-guidance": "Name a person, not a team or distribution list — approvals need a single accountable owner.",
+          "x-standardRefs": ["ISO/IEC 42001 A.3 Internal Organization", "NIST AI RMF GOVERN"],
+          "x-visibility": "internal"
+        },
+        "technical_owner": {
+          "type": "string",
+          "description": "Lead engineer or architect responsible for the model artifact.",
+          "x-guidance": "Same rule as business_owner — a named individual.",
+          "x-standardRefs": ["ISO/IEC 42001 A.3", "NIST AI RMF GOVERN"],
+          "x-visibility": "internal"
+        },
+        "reviewers": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["legal", "privacy", "security", "responsible_ai"],
+          "description": "Named reviewers by function.",
+          "x-guidance": "If a function has no dedicated reviewer at your organization, put the accountable executive's name rather than leaving it blank — 'not applicable' is only acceptable with a documented rationale.",
+          "x-standardRefs": ["ISO/IEC 42001 leadership", "NIST AI RMF accountability"],
+          "x-visibility": "internal",
+          "properties": {
+            "legal": { "type": "string", "description": "Named legal reviewer.", "x-visibility": "internal" },
+            "privacy": { "type": "string", "description": "Named privacy reviewer.", "x-visibility": "internal" },
+            "security": { "type": "string", "description": "Named security reviewer.", "x-visibility": "internal" },
+            "responsible_ai": { "type": "string", "description": "Named responsible-AI / governance reviewer.", "x-visibility": "internal" }
+          }
+        },
+        "approval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "date", "scope", "next_review_due"],
+          "description": "The governance sign-off record.",
+          "x-guidance": "scope should state exactly what was approved (e.g. 'production deployment, Tier 2, internal users only') so the approval can't be read as broader than it was.",
+          "x-standardRefs": ["ISO/IEC 42001 documented information", "ISO/IEC 42001 continual improvement"],
+          "x-visibility": "internal",
+          "properties": {
+            "status": { "type": "string", "enum": ["Pending", "Approved", "Approved with conditions", "Rejected", "Expired"], "description": "Current approval status.", "x-visibility": "internal" },
+            "date": { "type": "string", "format": "date", "description": "Date of the approval decision.", "x-visibility": "internal" },
+            "scope": { "type": "string", "description": "Exactly what was approved (e.g. deployment context, risk tier, user population).", "x-visibility": "internal" },
+            "next_review_due": { "type": "string", "format": "date", "description": "Date the next governance review is due.", "x-visibility": "internal" }
+          }
+        }
+      }
+    },
+
+    "pedigree": {
+      "type": "object",
+      "description": "Architecture, lineage, and scope of the model artifact.",
+      "additionalProperties": false,
+      "required": ["base_architecture", "parameter_count", "modality", "io_format", "license", "context_window_tokens"],
+      "properties": {
+        "base_architecture": {
+          "type": "string",
+          "description": "Model family, e.g. Transformer Decoder, Mixture-of-Experts.",
+          "x-standardRefs": ["EU AI Act Annex XI §1(d)"],
+          "x-visibility": "public"
+        },
+        "parameter_count": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["total_billions"],
+          "description": "Parameter count; report both active and total for Mixture-of-Experts architectures.",
+          "x-guidance": "If not MoE, leave active_billions unset rather than duplicating total_billions into it.",
+          "x-standardRefs": ["EU AI Act Annex XI §1(d)"],
+          "x-visibility": "public",
+          "properties": {
+            "total_billions": { "type": "number", "description": "Total parameter count, in billions.", "x-visibility": "public" },
+            "active_billions": { "type": "number", "description": "Active parameter count at inference, in billions (Mixture-of-Experts only).", "x-visibility": "public" }
+          }
+        },
+        "modality": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Input/output modalities, e.g. text, image.",
+          "x-standardRefs": ["EU AI Act Annex XI §1(e)"],
+          "x-visibility": "public"
+        },
+        "io_format": {
+          "type": "string",
+          "description": "Format of inputs and outputs.",
+          "x-standardRefs": ["EU AI Act Annex XI §1(e)"],
+          "x-visibility": "public"
+        },
+        "license": {
+          "type": "string",
+          "description": "Model license.",
+          "x-standardRefs": ["EU AI Act Annex XI §1(f)", "Hugging Face metadata"],
+          "x-visibility": "public"
+        },
+        "base_models": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Parent model(s), required if this is a fine-tune, adapter, or other derivative.",
+          "x-guidance": "Required whenever modification_type is not 'pretrain'. This is what lets a derivative card inherit from its parent instead of being rewritten from scratch.",
+          "x-standardRefs": ["Hugging Face base_model", "EU GPAI Code of Practice — modification-delta documentation"],
+          "x-visibility": "public"
+        },
+        "modification_type": {
+          "type": "string",
+          "enum": ["pretrain", "fine-tune", "adapter", "quantization", "rag-specialized"],
+          "description": "How this artifact relates to its base model, if any.",
+          "x-standardRefs": ["Hugging Face metadata", "EU GPAI Code of Practice"],
+          "x-visibility": "public"
+        },
+        "context_window_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum context length in tokens.",
+          "x-standardRefs": ["EU AI Act Annex XI §1(d)"],
+          "x-visibility": "public"
+        },
+        "languages": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Supported languages, if applicable.",
+          "x-standardRefs": ["Hugging Face metadata"],
+          "x-visibility": "public"
+        },
+        "knowledge_cutoff": {
+          "type": "string",
+          "format": "date",
+          "description": "Training data cutoff date, if applicable.",
+          "x-standardRefs": ["Public model card practice (Anthropic Transparency Hub)"],
+          "x-visibility": "public"
+        }
+      }
+    },
+
+    "intended_use": {
+      "type": "object",
+      "description": "Intended purpose, users, and explicit out-of-scope use.",
+      "additionalProperties": false,
+      "required": ["purpose_description", "ai_system_archetype", "acceptable_use_policy", "intended_user_population", "direct_use", "out_of_scope_use", "prohibited_uses"],
+      "properties": {
+        "purpose_description": {
+          "type": "string",
+          "description": "Business purpose and problem statement.",
+          "x-guidance": "Write this so a reader outside the team understands why the model exists, not just what it does technically.",
+          "x-standardRefs": ["EU AI Act Annex XI §1(a)", "Mitchell et al. 2019"],
+          "x-visibility": "public"
+        },
+        "ai_system_archetype": {
+          "type": "string",
+          "enum": ["App-First", "Chat-First", "RAG", "Agentic", "Hybrid"],
+          "description": "Architectural interaction pattern.",
+          "x-guidance": "Choose Hybrid only if the model genuinely spans two or more archetypes in production — don't default to it to avoid choosing.",
+          "x-standardRefs": ["Internal governance taxonomy", "NIST AI RMF MAP — context"],
+          "x-visibility": "internal"
+        },
+        "acceptable_use_policy": {
+          "type": "string",
+          "description": "The acceptable use policy applicable to this model.",
+          "x-standardRefs": ["EU AI Act Annex XI §1(b)"],
+          "x-visibility": "public"
+        },
+        "intended_user_population": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["Internal Employees", "External B2B Clients", "General Public / Consumers", "Vulnerable Populations"] },
+          "minItems": 1,
+          "description": "Target end-user categories.",
+          "x-guidance": "If Vulnerable Populations applies, cross-check the risk_tier field — this combination usually implies Tier 3 or higher.",
+          "x-standardRefs": ["NIST AI RMF MAP — affected parties"],
+          "x-visibility": "public"
+        },
+        "direct_use": {
+          "type": "string",
+          "description": "How the model is meant to be used directly.",
+          "x-standardRefs": ["Mitchell et al. 2019", "Hugging Face annotated template"],
+          "x-visibility": "public"
+        },
+        "downstream_use": {
+          "type": "string",
+          "description": "How the model is expected to be used when integrated into other systems.",
+          "x-standardRefs": ["Mitchell et al. 2019", "Hugging Face annotated template"],
+          "x-visibility": "public"
+        },
+        "out_of_scope_use": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Uses the model was not designed or evaluated for.",
+          "x-standardRefs": ["Mitchell et al. 2019", "NIST AI RMF MAP"],
+          "x-visibility": "public"
+        },
+        "prohibited_uses": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Uses that are explicitly disallowed, as a matter of policy rather than just technical fitness.",
+          "x-standardRefs": ["Mitchell et al. 2019", "NIST AI RMF MAP"],
+          "x-visibility": "public"
+        },
+        "foreseeable_misuse": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Anticipated misuse scenarios, for internal risk planning.",
+          "x-guidance": "Be specific — 'could be misused' is not actionable; name the scenario and who could plausibly attempt it.",
+          "x-standardRefs": ["NIST AI 600-1 risk categories"],
+          "x-visibility": "restricted"
+        }
+      }
+    },
+
+    "data_provenance": {
+      "type": "object",
+      "description": "Training/evaluation data sources, rights, and quality.",
+      "additionalProperties": false,
+      "required": ["datasets", "data_sensitivity_classification", "ip_clearance", "preprocessing_methodology"],
+      "properties": {
+        "datasets": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Every pre-training, fine-tuning, alignment, and evaluation dataset used.",
+          "x-guidance": "One entry per dataset, not per split — note the split (train/eval/alignment) inside acquisition_method or name if it matters. Link to a full dataset card or datasheet rather than duplicating its content here.",
+          "x-standardRefs": ["EU AI Act Annex XI §2(c)", "Datasheets for Datasets (Gebru et al.)"],
+          "x-visibility": "restricted",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["dataset_id", "name", "license"],
+            "properties": {
+              "dataset_id": { "type": "string", "description": "Internal identifier for the dataset.", "x-visibility": "internal" },
+              "name": { "type": "string", "description": "Dataset name.", "x-visibility": "restricted" },
+              "provenance_url": { "type": "string", "format": "uri", "description": "Source URL, if publicly citable.", "x-visibility": "restricted" },
+              "license": { "type": "string", "description": "Dataset license.", "x-visibility": "restricted" },
+              "acquisition_method": { "type": "string", "description": "How the dataset was obtained and selected, including which split (train/eval/alignment) it was used for.", "x-visibility": "internal" }
+            }
+          }
+        },
+        "data_sensitivity_classification": {
+          "type": "string",
+          "enum": ["Public", "Internal", "Confidential", "Restricted-PII", "Special-Category"],
+          "description": "Highest sensitivity tier present across any data split used.",
+          "x-guidance": "Classify by the most sensitive split, not the average — one Restricted-PII dataset makes the whole field Restricted-PII.",
+          "x-standardRefs": ["Internal data governance", "GDPR"],
+          "x-visibility": "internal"
+        },
+        "ip_clearance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rights_basis", "cleared"],
+          "description": "IP and licensing due-diligence outcome.",
+          "x-standardRefs": ["EU AI Act Annex XI §2(c) — unsuitability/bias-source detection measures"],
+          "x-visibility": "internal",
+          "properties": {
+            "rights_basis": { "type": "string", "description": "Basis for the rights to use this data (license, contract, public-domain, fair-use analysis, etc.).", "x-visibility": "internal" },
+            "cleared": { "type": "boolean", "description": "Whether IP/legal clearance has been formally completed.", "x-visibility": "internal" }
+          }
+        },
+        "preprocessing_methodology": {
+          "type": "string",
+          "description": "Cleaning, filtering, deduplication, and toxicity-filtering methodology.",
+          "x-standardRefs": ["EU AI Act Annex XI §2(c)"],
+          "x-visibility": "internal"
+        },
+        "data_quality_metrics": {
+          "type": "object",
+          "description": "Completeness, noise ratio, domain-relevance scores, as available.",
+          "x-standardRefs": ["ISO/IEC 5259-3"],
+          "x-visibility": "internal"
+        }
+      }
+    },
+
+    "training_record": {
+      "type": "object",
+      "description": "How the model was trained or adapted, including compute and energy.",
+      "additionalProperties": false,
+      "required": ["training_paradigm", "compute_resources", "energy_consumption"],
+      "properties": {
+        "training_paradigm": {
+          "type": "string",
+          "enum": ["Pretrained-from-scratch", "Supervised-Fine-Tuning", "RLHF", "DPO", "LoRA/PEFT"],
+          "description": "Primary training methodology.",
+          "x-standardRefs": ["EU AI Act Annex XI §2(b)"],
+          "x-visibility": "public"
+        },
+        "hyperparameters": {
+          "type": "object",
+          "description": "Learning rate schedule, batch size, optimizer, quantization, etc.",
+          "x-guidance": "Report at whatever precision is useful to a technical reader without disclosing anything competitively sensitive — summarize ranges if exact values are restricted.",
+          "x-standardRefs": ["EU AI Act Annex XI §2(b)"],
+          "x-visibility": "internal"
+        },
+        "compute_resources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["gpu_tpu_hours", "hardware"],
+          "description": "Compute used to train, test, and validate the model.",
+          "x-standardRefs": ["EU AI Act Annex XI §2(d)"],
+          "x-visibility": "internal",
+          "properties": {
+            "gpu_tpu_hours": { "type": "number", "description": "Total GPU/TPU hours consumed.", "x-visibility": "internal" },
+            "hardware": { "type": "string", "description": "Hardware specification, e.g. '64x NVIDIA H100'.", "x-visibility": "internal" },
+            "flops": { "type": "number", "description": "Total floating-point operations, if calculated.", "x-visibility": "internal" },
+            "cluster_utilization": { "type": "string", "description": "Cloud provider, region, and cluster utilization notes.", "x-visibility": "internal" }
+          }
+        },
+        "energy_consumption": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kwh_known_or_estimated"],
+          "description": "Known or estimated energy consumption. If unknown, derive from compute_resources per Annex XI §2(e).",
+          "x-guidance": "Required for systemic-risk models; strongly recommended for all others. If you only have compute figures, estimate kWh from those rather than leaving this blank.",
+          "x-standardRefs": ["EU AI Act Annex XI §2(e)"],
+          "x-visibility": "public",
+          "properties": {
+            "kwh_known_or_estimated": { "type": "number", "description": "Energy consumed, in kWh — known figure or, if unavailable, an estimate derived from compute_resources.", "x-visibility": "public" },
+            "carbon_equivalent_kg": { "type": "number", "description": "Estimated carbon-equivalent emissions, in kg CO2e.", "x-visibility": "public" },
+            "estimation_method": { "type": "string", "description": "How the estimate was derived, if not directly measured.", "x-visibility": "internal" }
+          }
+        }
+      }
+    },
+
+    "evaluation": {
+      "type": "object",
+      "description": "Test, evaluation, verification, and validation (TEVV) results.",
+      "additionalProperties": false,
+      "required": ["benchmark_results", "subgroup_results", "safety_evaluations", "evaluation_gaps"],
+      "properties": {
+        "benchmark_results": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Standard public benchmark scores.",
+          "x-standardRefs": ["Mitchell et al. 2019", "Hugging Face annotated template"],
+          "x-visibility": "public",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["metric_name", "score", "benchmark_dataset"],
+            "properties": {
+              "metric_name": { "type": "string", "description": "Name of the benchmark metric, e.g. MMLU, HumanEval.", "x-visibility": "public" },
+              "score": { "type": "number", "description": "Score achieved.", "x-visibility": "public" },
+              "benchmark_dataset": { "type": "string", "description": "Benchmark dataset used.", "x-visibility": "public" }
+            }
+          }
+        },
+        "domain_specific_metrics": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Business-aligned metrics: precision, recall, task completion rate, latency, hallucination rate, etc.",
+          "x-standardRefs": ["Mitchell et al. 2019"],
+          "x-visibility": "internal"
+        },
+        "subgroup_results": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Disaggregated performance across protected classes, demographic splits, and linguistic variants.",
+          "x-guidance": "If no subgroup evaluation was performed, this field must still be present with an explicit rationale entry — 'not evaluated' is not the same as an empty array.",
+          "x-standardRefs": ["Mitchell et al. 2019 — factors", "NIST AI RMF MEASURE"],
+          "x-visibility": "restricted",
+          "items": { "type": "object" }
+        },
+        "safety_evaluations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["jailbreak_pass_rate", "toxicity_score"],
+          "description": "Adversarial and safety benchmark results.",
+          "x-standardRefs": ["EU AI Act Annex XI §2.1 (systemic-risk models)", "NIST AI 600-1 pre-deployment testing"],
+          "x-visibility": "restricted",
+          "properties": {
+            "jailbreak_pass_rate": { "type": "number", "description": "Rate at which adversarial jailbreak attempts succeeded (lower is better).", "x-visibility": "restricted" },
+            "toxicity_score": { "type": "number", "description": "Toxicity score from automated evaluation.", "x-visibility": "restricted" }
+          }
+        },
+        "red_team_results": {
+          "type": "array",
+          "items": { "type": "object" },
+          "description": "Adversarial testing / red-team summary. Required for systemic-risk models.",
+          "x-standardRefs": ["EU AI Act Annex XI §2.2"],
+          "x-visibility": "restricted"
+        },
+        "ood_uncertainty_testing": {
+          "type": "object",
+          "description": "Behavior under distribution shift, corrupted input, or missing context.",
+          "x-standardRefs": ["NIST AI RMF MEASURE"],
+          "x-visibility": "internal"
+        },
+        "evaluation_gaps": {
+          "type": "string",
+          "description": "Known evaluation gaps, uncertainty, or caveats.",
+          "x-guidance": "State what was NOT tested, not just what was — this is the field most often left blank and most often needed by a reviewer.",
+          "x-standardRefs": ["Mitchell et al. 2019 — caveats and recommendations"],
+          "x-visibility": "public"
+        }
+      }
+    },
+
+    "risk_and_controls": {
+      "type": "object",
+      "description": "Safety, fairness, privacy, and security risk analysis and mitigation.",
+      "additionalProperties": false,
+      "required": ["impact_assessment", "security_vulnerability_analysis", "applied_mitigations", "residual_risk_rating", "limitations"],
+      "properties": {
+        "impact_assessment": {
+          "type": "string",
+          "description": "Potential harms: algorithmic discrimination, bias, economic impact, privacy infringement, fundamental-rights impact.",
+          "x-standardRefs": ["ISO/IEC 42005 impact assessment", "ISO/IEC 23894"],
+          "x-visibility": "restricted"
+        },
+        "security_vulnerability_analysis": {
+          "type": "string",
+          "description": "Susceptibility to extraction attacks, model poisoning, membership inference, supply-chain vulnerabilities.",
+          "x-standardRefs": ["ISO/IEC 42001 controls", "NIST AI 600-1 risk categories"],
+          "x-visibility": "restricted"
+        },
+        "applied_mitigations": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Technical controls implemented: alignment, system-prompt constraints, input sanitization, output moderation.",
+          "x-standardRefs": ["NIST AI RMF MANAGE"],
+          "x-visibility": "internal"
+        },
+        "residual_risk_rating": {
+          "type": "string",
+          "enum": ["Low", "Moderate", "High", "Critical"],
+          "description": "Risk remaining after mitigations are applied.",
+          "x-guidance": "This is a judgment call by the risk/governance reviewer, not the model owner — record who made the call in ownership.reviewers if it's not obvious from the approval record.",
+          "x-standardRefs": ["ISO/IEC 23894 risk treatment"],
+          "x-visibility": "internal"
+        },
+        "limitations": {
+          "type": "string",
+          "description": "Known limitations and ethical considerations, in plain language.",
+          "x-standardRefs": ["Mitchell et al. 2019"],
+          "x-visibility": "public"
+        }
+      }
+    },
+
+    "human_oversight": {
+      "type": "object",
+      "description": "Human oversight and deployment controls for the model itself. Full Article 14 system-level human oversight lives in high_risk_system_addendum, not here.",
+      "additionalProperties": false,
+      "required": ["oversight_level", "runtime_guardrails", "allowed_deployment_patterns"],
+      "properties": {
+        "oversight_level": {
+          "type": "string",
+          "enum": ["HITL", "HOTL", "HIC"],
+          "description": "HITL = human-in-the-loop (approval required before output execution); HOTL = human-on-the-loop (real-time monitoring, can intervene); HIC = human-in-command (structural control, e.g. emergency shutdown).",
+          "x-guidance": "Set this per risk_tier — Tier 3+ should rarely be HIC alone.",
+          "x-standardRefs": ["NIST AI RMF MANAGE", "ISO/IEC 42001"],
+          "x-visibility": "internal"
+        },
+        "runtime_guardrails": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Real-time moderation infrastructure in the serving pipeline.",
+          "x-standardRefs": ["NIST AI RMF MANAGE"],
+          "x-visibility": "internal"
+        },
+        "allowed_deployment_patterns": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Where and how the model may be deployed.",
+          "x-standardRefs": ["Internal governance"],
+          "x-visibility": "internal"
+        },
+        "downstream_integration_info": {
+          "type": "string",
+          "description": "Technical means required for a downstream provider to integrate this model into their own AI system.",
+          "x-guidance": "This is the field that should be exported into a system-facing extract for downstream integrators — draft it assuming the reader has no access to the rest of this card.",
+          "x-standardRefs": ["EU AI Act Annex XII"],
+          "x-visibility": "internal"
+        }
+      }
+    },
+
+    "monitoring": {
+      "type": "object",
+      "description": "Post-release monitoring, incident handling, versioning, and retirement.",
+      "additionalProperties": false,
+      "required": ["monitoring_metrics", "incident_reporting_process", "rollback_triggers", "change_log", "retirement_criteria"],
+      "properties": {
+        "monitoring_metrics": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Metrics monitored in production, with drift/alert thresholds.",
+          "x-standardRefs": ["NIST AI RMF MANAGE", "ISO/IEC 42001 continual improvement"],
+          "x-visibility": "internal"
+        },
+        "incident_reporting_process": {
+          "type": "string",
+          "description": "How incidents are logged, escalated, and — for systemic-risk models — reported to the AI Office.",
+          "x-standardRefs": ["NIST AI 600-1 incident disclosure", "EU AI Act Article 55 (systemic-risk models)"],
+          "x-visibility": "internal"
+        },
+        "rollback_triggers": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Conditions that trigger rollback or human handoff.",
+          "x-standardRefs": ["NIST AI RMF MANAGE"],
+          "x-visibility": "internal"
+        },
+        "change_log": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Version history.",
+          "x-guidance": "Publish a one-line summary per version publicly even when the card overall is Internal — a version history with no detail is usually safe to disclose and helps downstream users trust the artifact.",
+          "x-standardRefs": ["ISO/IEC 42001 documented information"],
+          "x-visibility": "public",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["version", "date", "summary"],
+            "properties": {
+              "version": { "type": "string", "description": "Version identifier for this change-log entry.", "x-visibility": "public" },
+              "date": { "type": "string", "format": "date", "description": "Date of the change.", "x-visibility": "public" },
+              "summary": { "type": "string", "description": "One-line, publicly safe summary of the change.", "x-visibility": "public" }
+            }
+          }
+        },
+        "retirement_criteria": {
+          "type": "string",
+          "description": "Conditions under which the model is deprecated or retired, and archive location.",
+          "x-standardRefs": ["ISO/IEC 42001 lifecycle"],
+          "x-visibility": "internal"
+        }
+      }
+    },
+
+    "environmental_footprint": {
+      "type": "object",
+      "description": "Deployment hardware and sustainability footprint. Conditional but strongly recommended.",
+      "additionalProperties": false,
+      "properties": {
+        "hardware_class": {
+          "type": "string",
+          "description": "Minimum runtime hardware requirements.",
+          "x-standardRefs": ["Hugging Face technical specifications"],
+          "x-visibility": "public"
+        },
+        "compute_region": {
+          "type": "string",
+          "description": "Where inference compute runs, if material to sustainability or data-residency review.",
+          "x-standardRefs": ["Internal governance"],
+          "x-visibility": "internal"
+        },
+        "energy_carbon_estimate": {
+          "type": "object",
+          "description": "Deployment-time energy/carbon estimate, cross-referenced with training_record.energy_consumption.",
+          "x-standardRefs": ["EU AI Act Annex XI §2(e)", "Hugging Face environmental impact"],
+          "x-visibility": "public"
+        },
+        "runtime_cost_notes": {
+          "type": "string",
+          "description": "Operational cost and performance notes.",
+          "x-standardRefs": ["Hugging Face technical specifications"],
+          "x-visibility": "internal"
+        }
+      }
+    },
+
+    "evidence_index": {
+      "type": "object",
+      "description": "Links out to the deeper evidence this card summarizes, rather than duplicating it.",
+      "additionalProperties": false,
+      "required": ["model_registry_uri", "experiment_run_refs", "change_log_refs"],
+      "properties": {
+        "model_registry_uri": {
+          "type": "string",
+          "format": "uri",
+          "description": "Link to the model registry entry.",
+          "x-standardRefs": ["NIST AI RMF documentation & traceability"],
+          "x-visibility": "internal"
+        },
+        "experiment_run_refs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Links to the training/evaluation runs behind this card.",
+          "x-standardRefs": ["NIST AI RMF documentation & traceability"],
+          "x-visibility": "internal"
+        },
+        "risk_assessment_refs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Links to formal risk assessments.",
+          "x-standardRefs": ["ISO/IEC 42005"],
+          "x-visibility": "internal"
+        },
+        "impact_assessment_refs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Links to formal impact assessments.",
+          "x-standardRefs": ["ISO/IEC 42005"],
+          "x-visibility": "internal"
+        },
+        "system_card_refs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Links to downstream system-level documentation, where this model has been integrated into a product.",
+          "x-standardRefs": ["EU AI Act Annex XII", "Public system-card practice (Meta, OpenAI)"],
+          "x-visibility": "internal"
+        },
+        "change_log_refs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Links to full change-history records beyond the summary in monitoring.change_log.",
+          "x-standardRefs": ["ISO/IEC 42001 documented information"],
+          "x-visibility": "internal"
+        },
+        "dataset_doc_refs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Links to full dataset cards or datasheets referenced in data_provenance.",
+          "x-standardRefs": ["Datasheets for Datasets"],
+          "x-visibility": "internal"
+        }
+      }
+    },
+
+    "high_risk_system_addendum": {
+      "type": "object",
+      "description": "Optional module. Only complete this if the model is embedded in a system in scope of EU AI Act Annex III. Do not fill this in for the model considered on its own — that is what makes it an addendum rather than part of the core card.",
+      "additionalProperties": false,
+      "properties": {
+        "applicable": {
+          "type": "boolean",
+          "description": "Whether this addendum applies to a known downstream deployment.",
+          "x-guidance": "Set this explicitly rather than inferring it from whether the rest of the object is filled in.",
+          "x-standardRefs": ["EU AI Act Article 6 / Annex III classification"],
+          "x-visibility": "internal"
+        },
+        "system_general_description": {
+          "type": "object",
+          "description": "System-level identity, purpose, hardware, and user-interface description.",
+          "x-standardRefs": ["EU AI Act Annex IV §1"],
+          "x-visibility": "internal"
+        },
+        "human_oversight_measures": {
+          "type": "string",
+          "description": "Article 14 human oversight measures for the system built on this model.",
+          "x-standardRefs": ["EU AI Act Annex IV §2(e)", "EU AI Act Article 14"],
+          "x-visibility": "internal"
+        },
+        "harmonised_standards_applied": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Harmonised standards applied in full or in part; if none, describe the solutions adopted instead.",
+          "x-standardRefs": ["EU AI Act Annex IV §7"],
+          "x-visibility": "internal"
+        },
+        "eu_declaration_of_conformity": {
+          "type": "string",
+          "description": "Reference to the EU declaration of conformity document.",
+          "x-standardRefs": ["EU AI Act Annex IV §8", "EU AI Act Annex V"],
+          "x-visibility": "restricted"
+        },
+        "post_market_monitoring_plan": {
+          "type": "object",
+          "description": "System-level post-market monitoring plan.",
+          "x-standardRefs": ["EU AI Act Annex IV §9", "EU AI Act Article 72"],
+          "x-visibility": "internal"
+        }
+      }
+    },
+
+    "assurance": {
+      "type": "object",
+      "description": "Independent assurance review record. This is distinct from the named section reviewers in ownership.reviewers, who are subject-matter approvers signing off on their own function — assurance is a check on the completed card as a whole, ideally performed by someone independent of the people who authored it. Optional at schema level so existing instances are never invalidated by this addition, but expected before ownership.approval.status is set to Approved for Tier 2 and above. Added in schema_version 1.1.0.",
+      "additionalProperties": false,
+      "properties": {
+        "review_method": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["Structured checklist", "LLM-assisted review", "Independent audit"] },
+          "minItems": 1,
+          "description": "How this review was carried out.",
+          "x-guidance": "List every method actually used. LLM-assisted review is a first pass intended to surface candidates for a human to judge — record it alongside the checklist, not instead of it.",
+          "x-standardRefs": ["ISO/IEC 42001 internal audit", "NIST AI RMF MEASURE — independent review"],
+          "x-visibility": "internal"
+        },
+        "reviewer_name": {
+          "type": "string",
+          "description": "Named individual who performed the assurance review.",
+          "x-guidance": "Should be independent of the business_owner and technical_owner named in ownership — this checks the card, not the work of its own authors.",
+          "x-standardRefs": ["ISO/IEC 42001 internal audit", "NIST AI RMF GOVERN — accountability"],
+          "x-visibility": "internal"
+        },
+        "review_date": {
+          "type": "string",
+          "format": "date",
+          "description": "Date the assurance review was completed.",
+          "x-standardRefs": ["ISO/IEC 42001 documented information"],
+          "x-visibility": "internal"
+        },
+        "section_ratings": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Per-section quality ratings from the Assurance & Quality Checklist.",
+          "x-guidance": "Use the section keys as they appear in this schema (model_identity, ownership, pedigree, intended_use, data_provenance, training_record, evaluation, risk_and_controls, human_oversight, monitoring, environmental_footprint, evidence_index, high_risk_system_addendum) so ratings map directly back to the card. One entry per section that applies to this model.",
+          "x-standardRefs": ["Internal governance construct — see Assurance & Quality Checklist"],
+          "x-visibility": "internal",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["section", "rating"],
+            "properties": {
+              "section": {
+                "type": "string",
+                "enum": ["model_identity", "ownership", "pedigree", "intended_use", "data_provenance", "training_record", "evaluation", "risk_and_controls", "human_oversight", "monitoring", "environmental_footprint", "evidence_index", "high_risk_system_addendum"],
+                "description": "Which section of the card this rating applies to.",
+                "x-visibility": "internal"
+              },
+              "rating": {
+                "type": "string",
+                "enum": ["Not started", "Inadequate", "Adequate", "Strong"],
+                "description": "Reviewer's rating of this section's quality and substance, not just its schema-completeness.",
+                "x-visibility": "internal"
+              },
+              "notes": {
+                "type": "string",
+                "description": "Rationale for the rating, especially for Inadequate.",
+                "x-visibility": "internal"
+              }
+            }
+          }
+        },
+        "llm_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Record of the LLM-assisted review pass, if performed, using the LLM Review Prompt Library. Tool-agnostic by design — any LLM the reviewer has access to can be used.",
+          "x-standardRefs": ["NIST AI RMF MEASURE — independent review"],
+          "x-visibility": "internal",
+          "properties": {
+            "completed": {
+              "type": "boolean",
+              "description": "Whether an LLM-assisted first-pass review was run against the LLM Review Prompt Library.",
+              "x-visibility": "internal"
+            },
+            "tool_used": {
+              "type": "string",
+              "description": "The LLM or tool used, if the reviewer wants to record it. Informational only — the prompts themselves are not wired to a specific vendor or API.",
+              "x-visibility": "internal"
+            },
+            "findings": {
+              "type": "array",
+              "description": "Structured findings from the LLM review prompts, one entry per finding.",
+              "x-guidance": "Populate from the structured output format each prompt in the LLM Review Prompt Library specifies — finding, field path, severity, recommendation.",
+              "x-visibility": "internal",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["prompt", "severity", "finding"],
+                "properties": {
+                  "prompt": {
+                    "type": "string",
+                    "enum": ["Completeness & substance", "Internal consistency", "Standards sufficiency", "Disclosure safety", "Red-team & bias adequacy"],
+                    "description": "Which prompt from the LLM Review Prompt Library produced this finding.",
+                    "x-visibility": "internal"
+                  },
+                  "field_path": {
+                    "type": "string",
+                    "description": "Dotted path to the field this finding concerns, e.g. risk_and_controls.residual_risk_rating.",
+                    "x-visibility": "internal"
+                  },
+                  "severity": {
+                    "type": "string",
+                    "enum": ["Info", "Low", "Medium", "High"],
+                    "description": "Severity of the finding.",
+                    "x-visibility": "internal"
+                  },
+                  "finding": {
+                    "type": "string",
+                    "description": "What the LLM flagged.",
+                    "x-visibility": "internal"
+                  },
+                  "recommendation": {
+                    "type": "string",
+                    "description": "What the reviewer should do about it, if anything.",
+                    "x-visibility": "internal"
+                  }
+                }
+              }
+            },
+            "summary": {
+              "type": "string",
+              "description": "Reviewer's overall summary of the LLM-assisted pass, including any findings not resolved before sign-off.",
+              "x-visibility": "internal"
+            }
+          }
+        },
+        "residual_concerns": {
+          "type": "string",
+          "description": "Anything flagged during assurance that was not resolved before approval, carried forward as a known issue.",
+          "x-guidance": "Distinct from evaluation.evaluation_gaps and risk_and_controls.limitations — those record what the model owner disclosed; this records what an independent reviewer found.",
+          "x-standardRefs": ["ISO/IEC 42001 nonconformity and corrective action", "NIST AI RMF MANAGE"],
+          "x-visibility": "internal"
+        },
+        "assurance_status": {
+          "type": "string",
+          "enum": ["Not started", "In progress", "Findings outstanding", "Cleared", "Cleared with conditions"],
+          "description": "Overall outcome of the assurance review, feeding into ownership.approval.",
+          "x-guidance": "Should be Cleared or Cleared with conditions before ownership.approval.status is set to Approved, for Tier 2 and above.",
+          "x-standardRefs": ["ISO/IEC 42001 internal audit", "NIST AI RMF GOVERN"],
+          "x-visibility": "internal"
+        }
+      }
+    }
+  }
+}

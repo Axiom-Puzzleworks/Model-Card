@@ -1,0 +1,241 @@
+{
+  "schema_version": "1.1.0",
+  "model_identity": {
+    "model_id": "MOD-2026-SUP-0007",
+    "model_name": "SupportTriage-7B",
+    "version": "1.0.0",
+    "lifecycle_status": "Approved-Production",
+    "release_date": "2026-07-15",
+    "distribution_method": [
+      "api"
+    ],
+    "risk_tier": "Tier 2",
+    "confidentiality": "Internal"
+  },
+  "ownership": {
+    "business_owner": "Priya Nathan, Head of Customer Support Operations",
+    "technical_owner": "Sam Okafor, ML Engineering Lead",
+    "reviewers": {
+      "legal": "Dana Whitfield",
+      "privacy": "Marcus Lee",
+      "security": "Ana Torres",
+      "responsible_ai": "Jordan Blake"
+    },
+    "approval": {
+      "status": "Approved",
+      "date": "2026-07-10",
+      "scope": "Production deployment, Tier 2, internal support agents only, English-language tickets",
+      "next_review_due": "2027-01-10"
+    }
+  },
+  "pedigree": {
+    "base_architecture": "Transformer Decoder",
+    "parameter_count": {
+      "total_billions": 7
+    },
+    "modality": [
+      "text"
+    ],
+    "io_format": "text-in / text-out (ticket text -> category + priority + suggested response)",
+    "license": "Apache-2.0",
+    "base_models": [
+      "OpenBase-7B-v2"
+    ],
+    "modification_type": "fine-tune",
+    "context_window_tokens": 8192,
+    "languages": [
+      "en"
+    ],
+    "knowledge_cutoff": "2026-03-01"
+  },
+  "intended_use": {
+    "purpose_description": "Classifies and triages inbound customer support tickets by category and priority, and drafts a suggested first response for a human agent to review before sending.",
+    "ai_system_archetype": "Chat-First",
+    "acceptable_use_policy": "For use by trained support agents as a drafting and triage aid only. All suggested responses require human review before being sent to a customer.",
+    "intended_user_population": [
+      "Internal Employees"
+    ],
+    "direct_use": "Internal support-desk ticket triage and response drafting.",
+    "downstream_use": "Not licensed for integration into other internal or external systems without a new review.",
+    "out_of_scope_use": [
+      "Fully automated customer-facing responses without human review",
+      "Legal, medical, or financial advice",
+      "Non-English ticket handling"
+    ],
+    "prohibited_uses": [
+      "Any customer-facing deployment without a human in the loop",
+      "Use outside the support ticketing system it was evaluated in"
+    ],
+    "foreseeable_misuse": [
+      "An agent could over-rely on the drafted response without genuinely reviewing it for accuracy."
+    ]
+  },
+  "data_provenance": {
+    "datasets": [
+      {
+        "dataset_id": "DS-SUP-001",
+        "name": "Internal support ticket archive, 2022-2025",
+        "provenance_url": "",
+        "license": "Internal proprietary",
+        "acquisition_method": "Fine-tuning split, sampled from the company's own ticketing system with customer PII redacted prior to training."
+      }
+    ],
+    "data_sensitivity_classification": "Restricted-PII",
+    "ip_clearance": {
+      "rights_basis": "Internal proprietary data, covered under existing customer terms of service for service-improvement use.",
+      "cleared": true
+    },
+    "preprocessing_methodology": "PII redaction (names, emails, order numbers) via an internal scrubbing pipeline, deduplication, and removal of tickets flagged as test/spam.",
+    "data_quality_metrics": {}
+  },
+  "training_record": {
+    "training_paradigm": "Supervised-Fine-Tuning",
+    "hyperparameters": {},
+    "compute_resources": {
+      "gpu_tpu_hours": 640,
+      "hardware": "8x NVIDIA A100",
+      "flops": 0,
+      "cluster_utilization": "Internal GPU cluster, us-east region"
+    },
+    "energy_consumption": {
+      "kwh_known_or_estimated": 380,
+      "carbon_equivalent_kg": 160,
+      "estimation_method": "Derived from GPU hours and regional grid carbon intensity."
+    }
+  },
+  "evaluation": {
+    "benchmark_results": [
+      {
+        "metric_name": "Category classification accuracy",
+        "score": 0.91,
+        "benchmark_dataset": "Internal held-out ticket set, n=2,400"
+      },
+      {
+        "metric_name": "Priority classification accuracy",
+        "score": 0.86,
+        "benchmark_dataset": "Internal held-out ticket set, n=2,400"
+      }
+    ],
+    "domain_specific_metrics": [],
+    "subgroup_results": [
+      {
+        "note": "Evaluated by ticket language variant (US/UK English) and by support queue; no significant accuracy gap found across either split."
+      }
+    ],
+    "safety_evaluations": {
+      "jailbreak_pass_rate": 0.01,
+      "toxicity_score": 0.02
+    },
+    "red_team_results": [],
+    "ood_uncertainty_testing": {},
+    "evaluation_gaps": "Not evaluated on ticket volume spikes or on categories introduced after the March 2026 data cutoff; non-English tickets were excluded from evaluation, consistent with being out of scope for this version."
+  },
+  "risk_and_controls": {
+    "impact_assessment": "Primary risk is a support agent sending an inaccurate drafted response without adequate review. Mitigated by mandatory human-in-the-loop review before any customer-facing action.",
+    "security_vulnerability_analysis": "Model is served internally only, with no direct customer access; standard access controls apply to the internal support tooling that calls it.",
+    "applied_mitigations": [
+      "Mandatory human review before send",
+      "Confidence threshold below which no suggestion is shown",
+      "PII redaction in both training data and runtime logging"
+    ],
+    "residual_risk_rating": "Low",
+    "limitations": "Performance degrades on ticket categories not well represented in the training window, and the model has no visibility into ticket history beyond the current conversation."
+  },
+  "human_oversight": {
+    "oversight_level": "HITL",
+    "runtime_guardrails": [
+      "Confidence-threshold suppression of low-confidence suggestions",
+      "PII redaction on output logging"
+    ],
+    "allowed_deployment_patterns": [
+      "Internal support desk tooling only"
+    ],
+    "downstream_integration_info": "Not licensed for downstream integration; contact the technical owner if another team wants to build on this model."
+  },
+  "monitoring": {
+    "monitoring_metrics": [
+      "Suggested-response edit rate by agents",
+      "Category/priority override rate",
+      "Latency (p95)"
+    ],
+    "incident_reporting_process": "Agents flag incorrect suggestions directly in the ticketing tool; flags route to the technical owner's team queue for weekly review.",
+    "rollback_triggers": [
+      "Override rate exceeding 25% over a rolling 7-day window",
+      "Any confirmed PII leak in logging"
+    ],
+    "change_log": [
+      {
+        "version": "1.0.0",
+        "date": "2026-07-15",
+        "summary": "Initial production release."
+      }
+    ],
+    "retirement_criteria": "Retire or retrain if override rate remains above threshold for two consecutive review cycles, or upon replacement by a newer internal base model."
+  },
+  "environmental_footprint": {
+    "hardware_class": "Single GPU sufficient for inference",
+    "compute_region": "us-east",
+    "energy_carbon_estimate": {},
+    "runtime_cost_notes": "Low relative inference cost given 7B parameter count and short average ticket length."
+  },
+  "evidence_index": {
+    "model_registry_uri": "https://registry.internal.example/models/MOD-2026-SUP-0007",
+    "experiment_run_refs": [
+      "run-2026-06-train-001",
+      "run-2026-06-eval-003"
+    ],
+    "risk_assessment_refs": [
+      "RA-2026-0091"
+    ],
+    "impact_assessment_refs": [
+      "IA-2026-0091"
+    ],
+    "system_card_refs": [],
+    "change_log_refs": [
+      "CHG-2026-0007"
+    ],
+    "dataset_doc_refs": [
+      "DS-SUP-001-datasheet"
+    ]
+  },
+  "high_risk_system_addendum": {
+    "applicable": false,
+    "system_general_description": {},
+    "human_oversight_measures": "",
+    "harmonised_standards_applied": [],
+    "eu_declaration_of_conformity": "",
+    "post_market_monitoring_plan": {}
+  },
+  "assurance": {
+    "review_method": [
+      "Structured checklist"
+    ],
+    "reviewer_name": "Owen Castellan, Security & Assurance",
+    "review_date": "2026-07-09",
+    "section_ratings": [
+      {
+        "section": "risk_and_controls",
+        "rating": "Adequate",
+        "notes": "Residual Low rating is consistent with the mandatory human-review mitigation for an internal-only, HITL-gated tool."
+      },
+      {
+        "section": "evaluation",
+        "rating": "Adequate",
+        "notes": "Subgroup testing is narrow (language variant and queue only) but proportionate to an internal Tier 2 tool with no consumer-facing or vulnerable-population use."
+      },
+      {
+        "section": "human_oversight",
+        "rating": "Strong",
+        "notes": "HITL with a confidence-threshold suppression is well matched to the confirmed out-of-scope-use restriction against fully automated customer-facing responses."
+      }
+    ],
+    "llm_review": {
+      "completed": false,
+      "tool_used": "",
+      "findings": [],
+      "summary": "Not run for this release — checklist review was judged sufficient for a Tier 2, internal-only tool. Recommended for the next major version."
+    },
+    "residual_concerns": "None outstanding at this review; revisit subgroup testing scope if the model is ever proposed for non-English or customer-facing use.",
+    "assurance_status": "Cleared"
+  }
+}

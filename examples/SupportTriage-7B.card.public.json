@@ -1,0 +1,86 @@
+{
+  "model_identity": {
+    "model_name": "SupportTriage-7B",
+    "version": "1.0.0",
+    "release_date": "2026-07-15",
+    "distribution_method": [
+      "api"
+    ]
+  },
+  "pedigree": {
+    "base_architecture": "Transformer Decoder",
+    "parameter_count": {
+      "total_billions": 7
+    },
+    "modality": [
+      "text"
+    ],
+    "io_format": "text-in / text-out (ticket text -> category + priority + suggested response)",
+    "license": "Apache-2.0",
+    "base_models": [
+      "OpenBase-7B-v2"
+    ],
+    "modification_type": "fine-tune",
+    "context_window_tokens": 8192,
+    "languages": [
+      "en"
+    ],
+    "knowledge_cutoff": "2026-03-01"
+  },
+  "intended_use": {
+    "purpose_description": "Classifies and triages inbound customer support tickets by category and priority, and drafts a suggested first response for a human agent to review before sending.",
+    "acceptable_use_policy": "For use by trained support agents as a drafting and triage aid only. All suggested responses require human review before being sent to a customer.",
+    "intended_user_population": [
+      "Internal Employees"
+    ],
+    "direct_use": "Internal support-desk ticket triage and response drafting.",
+    "downstream_use": "Not licensed for integration into other internal or external systems without a new review.",
+    "out_of_scope_use": [
+      "Fully automated customer-facing responses without human review",
+      "Legal, medical, or financial advice",
+      "Non-English ticket handling"
+    ],
+    "prohibited_uses": [
+      "Any customer-facing deployment without a human in the loop",
+      "Use outside the support ticketing system it was evaluated in"
+    ]
+  },
+  "training_record": {
+    "training_paradigm": "Supervised-Fine-Tuning",
+    "energy_consumption": {
+      "kwh_known_or_estimated": 380,
+      "carbon_equivalent_kg": 160,
+      "estimation_method": "Derived from GPU hours and regional grid carbon intensity."
+    }
+  },
+  "evaluation": {
+    "benchmark_results": [
+      {
+        "metric_name": "Category classification accuracy",
+        "score": 0.91,
+        "benchmark_dataset": "Internal held-out ticket set, n=2,400"
+      },
+      {
+        "metric_name": "Priority classification accuracy",
+        "score": 0.86,
+        "benchmark_dataset": "Internal held-out ticket set, n=2,400"
+      }
+    ],
+    "evaluation_gaps": "Not evaluated on ticket volume spikes or on categories introduced after the March 2026 data cutoff; non-English tickets were excluded from evaluation, consistent with being out of scope for this version."
+  },
+  "risk_and_controls": {
+    "limitations": "Performance degrades on ticket categories not well represented in the training window, and the model has no visibility into ticket history beyond the current conversation."
+  },
+  "monitoring": {
+    "change_log": [
+      {
+        "version": "1.0.0",
+        "date": "2026-07-15",
+        "summary": "Initial production release."
+      }
+    ]
+  },
+  "environmental_footprint": {
+    "hardware_class": "Single GPU sufficient for inference"
+  }
+}

@@ -1,0 +1,821 @@
+# =============================================================================
+# LLM MODEL CARD — MASTER INSTANCE TEMPLATE
+# =============================================================================
+#
+# This is the fillable master template for ONE model's card. Copy this file per
+# model (suggested name: instances/<model_id>.instance.yaml), fill in
+# every field per the inline guidance below, then validate it against
+# model-card.schema.json (scripts/validate.py) before it counts as complete.
+#
+# Word, Excel, Markdown, and JSON renderers all generate FROM this file — edit
+# only this file, never the generated outputs directly, or they will drift out
+# of sync with each other and with this master.
+#
+# For process guidance (who owns which section, worked examples, the
+# lifecycle-gate schedule), see the Completion Instructions Guide alongside
+# this file. This file carries the field-by-field "how to fill this in"
+# guidance; the Guide carries the "who does it, when, and why" guidance.
+#
+# VISIBILITY TAGS on every field (from the schema) control what the public
+# Markdown/JSON renderer discloses:
+#   public               -> always safe to publish externally
+#   internal              -> internal governance use only, withheld from public renders
+#   restricted             -> sensitive; withheld from public renders and access-limited internally
+#   regulator_on_request  -> withheld from all renders; produced only for a specific regulator request
+#
+# Placeholders to replace: empty strings "", zero values 0/false, empty lists
+# [], and "YYYY-MM-DD" dates. Enum fields list valid options in the comment
+# above them — copy one option exactly as written.
+#
+# Schema version this template was generated from: 1.1.0
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# SCHEMA VERSION
+# The version of THIS schema that the instance was authored against, not the model's own version.
+# -----------------------------------------------------------------------------
+schema_version: "1.1.0"
+
+# -----------------------------------------------------------------------------
+# 1. MODEL IDENTITY & RELEASE STATUS
+# Identity, version, and release status of the model artifact.
+# -----------------------------------------------------------------------------
+model_identity:
+  # Unique internal registration string.
+  # GUIDANCE: Assign at intake gate (see the Completion Instructions Guide's lifecycle-gate
+  #   schedule) and never change it, even across major version bumps — version changes go in the
+  #   version field, not here.
+  # PATTERN: ^MOD-[0-9]{4}-[A-Z0-9-]+$
+  # STANDARDS: ISO/IEC 42001 documented information; NIST AI RMF GOVERN — inventory
+  # REQUIRED | VISIBILITY: internal
+  model_id: ""
+
+  # Canonical, human-readable model name.
+  # GUIDANCE: Use the name as it will appear on any public card — do not use an internal codename
+  #   here if the model will ever be released publicly.
+  # STANDARDS: Hugging Face model metadata
+  # REQUIRED | VISIBILITY: public
+  model_name: ""
+
+  # Semantic version of the model artifact itself.
+  # GUIDANCE: Increment the major version for retraining or architecture changes, minor for fine-
+  #   tunes on the same base, patch for quantizations or non-substantive packaging changes.
+  # PATTERN: ^[0-9]+\.[0-9]+\.[0-9]+$
+  # STANDARDS: Hugging Face version linking
+  # REQUIRED | VISIBILITY: public
+  version: ""
+
+  # Current position in the model lifecycle.
+  # GUIDANCE: Update this at every lifecycle gate; do not leave a model marked Approved-Production
+  #   after a retirement decision has been made even if decommissioning is still in progress — use
+  #   Deprecated during the transition.
+  # OPTIONS (choose one): Ideation | In-Development | Validation | Approved-Production | Deprecated
+  #   | Retired
+  # STANDARDS: ISO/IEC 42001 lifecycle; NIST AI RMF GOVERN
+  # REQUIRED | VISIBILITY: internal
+  lifecycle_status: ""
+
+  # Date this version was or will be released.
+  # GUIDANCE: Use the date of intended production availability, not the date the card was drafted.
+  # FORMAT: date
+  # STANDARDS: EU AI Act Annex XI §1(c)
+  # REQUIRED | VISIBILITY: public
+  release_date: "YYYY-MM-DD"
+
+  # How the model is made available.
+  # GUIDANCE: List every method that applies; a model can be both API-served and available for
+  #   download.
+  # STANDARDS: EU AI Act Annex XI §1(c)
+  # REQUIRED | VISIBILITY: public
+  distribution_method: []  # choose from: api | download | package | embedded
+
+  # Tier 0 = minimal risk, Tier 4 = critical / unacceptable risk.
+  # GUIDANCE: Set this from your organization's risk-scoring model, not from a self-assessment by
+  #   the model owner — it should come from the risk/governance reviewer named in the ownership
+  #   section.
+  # OPTIONS (choose one): Tier 0 | Tier 1 | Tier 2 | Tier 3 | Tier 4
+  # STANDARDS: ISO/IEC 23894 risk classification; NIST AI RMF GOVERN
+  # REQUIRED | VISIBILITY: internal
+  risk_tier: ""
+
+  # Default confidentiality ceiling for the card as a whole; individual fields can be more
+  #   restrictive via their own x-visibility, but never less restrictive than this.
+  # GUIDANCE: Set once at intake and revisit at pre-release approval. This is what the
+  #   Markdown/public-JSON renderer checks before deciding whether to emit the card at all.
+  # OPTIONS (choose one): Public | Internal | Restricted | Regulator-on-request
+  # STANDARDS: Internal governance construct
+  # REQUIRED | VISIBILITY: internal
+  confidentiality: ""
+
+# -----------------------------------------------------------------------------
+# 2. OWNERSHIP, ACCOUNTABILITY & APPROVALS
+# Accountable owners and the approval record.
+# -----------------------------------------------------------------------------
+ownership:
+  # Executive or business-unit manager accountable for outcomes.
+  # GUIDANCE: Name a person, not a team or distribution list — approvals need a single accountable
+  #   owner.
+  # STANDARDS: ISO/IEC 42001 A.3 Internal Organization; NIST AI RMF GOVERN
+  # REQUIRED | VISIBILITY: internal
+  business_owner: ""
+
+  # Lead engineer or architect responsible for the model artifact.
+  # GUIDANCE: Same rule as business_owner — a named individual.
+  # STANDARDS: ISO/IEC 42001 A.3; NIST AI RMF GOVERN
+  # REQUIRED | VISIBILITY: internal
+  technical_owner: ""
+
+  # Named reviewers by function.
+  # GUIDANCE: If a function has no dedicated reviewer at your organization, put the accountable
+  #   executive's name rather than leaving it blank — 'not applicable' is only acceptable with a
+  #   documented rationale.
+  # STANDARDS: ISO/IEC 42001 leadership; NIST AI RMF accountability
+  # REQUIRED | VISIBILITY: internal
+  reviewers:
+    # Named legal reviewer.
+    # REQUIRED | VISIBILITY: internal
+    legal: ""
+
+    # Named privacy reviewer.
+    # REQUIRED | VISIBILITY: internal
+    privacy: ""
+
+    # Named security reviewer.
+    # REQUIRED | VISIBILITY: internal
+    security: ""
+
+    # Named responsible-AI / governance reviewer.
+    # REQUIRED | VISIBILITY: internal
+    responsible_ai: ""
+
+  # The governance sign-off record.
+  # GUIDANCE: scope should state exactly what was approved (e.g. 'production deployment, Tier 2,
+  #   internal users only') so the approval can't be read as broader than it was.
+  # STANDARDS: ISO/IEC 42001 documented information; ISO/IEC 42001 continual improvement
+  # REQUIRED | VISIBILITY: internal
+  approval:
+    # Current approval status.
+    # OPTIONS (choose one): Pending | Approved | Approved with conditions | Rejected | Expired
+    # REQUIRED | VISIBILITY: internal
+    status: ""
+
+    # Date of the approval decision.
+    # FORMAT: date
+    # REQUIRED | VISIBILITY: internal
+    date: "YYYY-MM-DD"
+
+    # Exactly what was approved (e.g. deployment context, risk tier, user population).
+    # REQUIRED | VISIBILITY: internal
+    scope: ""
+
+    # Date the next governance review is due.
+    # FORMAT: date
+    # REQUIRED | VISIBILITY: internal
+    next_review_due: "YYYY-MM-DD"
+
+# -----------------------------------------------------------------------------
+# 3. MODEL PEDIGREE & SCOPE
+# Architecture, lineage, and scope of the model artifact.
+# -----------------------------------------------------------------------------
+pedigree:
+  # Model family, e.g. Transformer Decoder, Mixture-of-Experts.
+  # STANDARDS: EU AI Act Annex XI §1(d)
+  # REQUIRED | VISIBILITY: public
+  base_architecture: ""
+
+  # Parameter count; report both active and total for Mixture-of-Experts architectures.
+  # GUIDANCE: If not MoE, leave active_billions unset rather than duplicating total_billions into
+  #   it.
+  # STANDARDS: EU AI Act Annex XI §1(d)
+  # REQUIRED | VISIBILITY: public
+  parameter_count:
+    # Total parameter count, in billions.
+    # REQUIRED | VISIBILITY: public
+    total_billions: 0
+
+    # Active parameter count at inference, in billions (Mixture-of-Experts only).
+    # CONDITIONAL | VISIBILITY: public
+    active_billions: 0
+
+  # Input/output modalities, e.g. text, image.
+  # STANDARDS: EU AI Act Annex XI §1(e)
+  # REQUIRED | VISIBILITY: public
+  modality: []
+
+  # Format of inputs and outputs.
+  # STANDARDS: EU AI Act Annex XI §1(e)
+  # REQUIRED | VISIBILITY: public
+  io_format: ""
+
+  # Model license.
+  # STANDARDS: EU AI Act Annex XI §1(f); Hugging Face metadata
+  # REQUIRED | VISIBILITY: public
+  license: ""
+
+  # Parent model(s), required if this is a fine-tune, adapter, or other derivative.
+  # GUIDANCE: Required whenever modification_type is not 'pretrain'. This is what lets a derivative
+  #   card inherit from its parent instead of being rewritten from scratch.
+  # STANDARDS: Hugging Face base_model; EU GPAI Code of Practice — modification-delta documentation
+  # CONDITIONAL | VISIBILITY: public
+  base_models: []
+
+  # How this artifact relates to its base model, if any.
+  # OPTIONS (choose one): pretrain | fine-tune | adapter | quantization | rag-specialized
+  # STANDARDS: Hugging Face metadata; EU GPAI Code of Practice
+  # CONDITIONAL | VISIBILITY: public
+  modification_type: ""
+
+  # Maximum context length in tokens.
+  # STANDARDS: EU AI Act Annex XI §1(d)
+  # REQUIRED | VISIBILITY: public
+  context_window_tokens: 0
+
+  # Supported languages, if applicable.
+  # STANDARDS: Hugging Face metadata
+  # CONDITIONAL | VISIBILITY: public
+  languages: []
+
+  # Training data cutoff date, if applicable.
+  # FORMAT: date
+  # STANDARDS: Public model card practice (Anthropic Transparency Hub)
+  # CONDITIONAL | VISIBILITY: public
+  knowledge_cutoff: "YYYY-MM-DD"
+
+# -----------------------------------------------------------------------------
+# 4. INTENDED USE, USERS & OUT-OF-SCOPE USE
+# Intended purpose, users, and explicit out-of-scope use.
+# -----------------------------------------------------------------------------
+intended_use:
+  # Business purpose and problem statement.
+  # GUIDANCE: Write this so a reader outside the team understands why the model exists, not just
+  #   what it does technically.
+  # STANDARDS: EU AI Act Annex XI §1(a); Mitchell et al. 2019
+  # REQUIRED | VISIBILITY: public
+  purpose_description: ""
+
+  # Architectural interaction pattern.
+  # GUIDANCE: Choose Hybrid only if the model genuinely spans two or more archetypes in production —
+  #   don't default to it to avoid choosing.
+  # OPTIONS (choose one): App-First | Chat-First | RAG | Agentic | Hybrid
+  # STANDARDS: Internal governance taxonomy; NIST AI RMF MAP — context
+  # REQUIRED | VISIBILITY: internal
+  ai_system_archetype: ""
+
+  # The acceptable use policy applicable to this model.
+  # STANDARDS: EU AI Act Annex XI §1(b)
+  # REQUIRED | VISIBILITY: public
+  acceptable_use_policy: ""
+
+  # Target end-user categories.
+  # GUIDANCE: If Vulnerable Populations applies, cross-check the risk_tier field — this combination
+  #   usually implies Tier 3 or higher.
+  # STANDARDS: NIST AI RMF MAP — affected parties
+  # REQUIRED | VISIBILITY: public
+  intended_user_population: []  # choose from: Internal Employees | External B2B Clients | General Public / Consumers | Vulnerable Populations
+
+  # How the model is meant to be used directly.
+  # STANDARDS: Mitchell et al. 2019; Hugging Face annotated template
+  # REQUIRED | VISIBILITY: public
+  direct_use: ""
+
+  # How the model is expected to be used when integrated into other systems.
+  # STANDARDS: Mitchell et al. 2019; Hugging Face annotated template
+  # CONDITIONAL | VISIBILITY: public
+  downstream_use: ""
+
+  # Uses the model was not designed or evaluated for.
+  # STANDARDS: Mitchell et al. 2019; NIST AI RMF MAP
+  # REQUIRED | VISIBILITY: public
+  out_of_scope_use: []
+
+  # Uses that are explicitly disallowed, as a matter of policy rather than just technical fitness.
+  # STANDARDS: Mitchell et al. 2019; NIST AI RMF MAP
+  # REQUIRED | VISIBILITY: public
+  prohibited_uses: []
+
+  # Anticipated misuse scenarios, for internal risk planning.
+  # GUIDANCE: Be specific — 'could be misused' is not actionable; name the scenario and who could
+  #   plausibly attempt it.
+  # STANDARDS: NIST AI 600-1 risk categories
+  # CONDITIONAL | VISIBILITY: restricted
+  foreseeable_misuse: []
+
+# -----------------------------------------------------------------------------
+# 5. DATA & CONTENT PROVENANCE
+# Training/evaluation data sources, rights, and quality.
+# -----------------------------------------------------------------------------
+data_provenance:
+  # Every pre-training, fine-tuning, alignment, and evaluation dataset used.
+  # GUIDANCE: One entry per dataset, not per split — note the split (train/eval/alignment) inside
+  #   acquisition_method or name if it matters. Link to a full dataset card or datasheet rather than
+  #   duplicating its content here.
+  # STANDARDS: EU AI Act Annex XI §2(c); Datasheets for Datasets (Gebru et al.)
+  # REQUIRED | VISIBILITY: restricted
+  datasets:
+    # EXAMPLE ENTRY — duplicate this '- ' block for each additional item; delete if none apply.
+      # Internal identifier for the dataset.
+      # REQUIRED | VISIBILITY: internal
+    - dataset_id: ""
+      # Dataset name.
+      # REQUIRED | VISIBILITY: restricted
+      name: ""
+      # Source URL, if publicly citable.
+      # FORMAT: uri
+      # CONDITIONAL | VISIBILITY: restricted
+      provenance_url: ""
+      # Dataset license.
+      # REQUIRED | VISIBILITY: restricted
+      license: ""
+      # How the dataset was obtained and selected, including which split (train/eval/alignment) it
+      #   was used for.
+      # CONDITIONAL | VISIBILITY: internal
+      acquisition_method: ""
+
+  # Highest sensitivity tier present across any data split used.
+  # GUIDANCE: Classify by the most sensitive split, not the average — one Restricted-PII dataset
+  #   makes the whole field Restricted-PII.
+  # OPTIONS (choose one): Public | Internal | Confidential | Restricted-PII | Special-Category
+  # STANDARDS: Internal data governance; GDPR
+  # REQUIRED | VISIBILITY: internal
+  data_sensitivity_classification: ""
+
+  # IP and licensing due-diligence outcome.
+  # STANDARDS: EU AI Act Annex XI §2(c) — unsuitability/bias-source detection measures
+  # REQUIRED | VISIBILITY: internal
+  ip_clearance:
+    # Basis for the rights to use this data (license, contract, public-domain, fair-use analysis,
+    #   etc.).
+    # REQUIRED | VISIBILITY: internal
+    rights_basis: ""
+
+    # Whether IP/legal clearance has been formally completed.
+    # REQUIRED | VISIBILITY: internal
+    cleared: false
+
+  # Cleaning, filtering, deduplication, and toxicity-filtering methodology.
+  # STANDARDS: EU AI Act Annex XI §2(c)
+  # REQUIRED | VISIBILITY: internal
+  preprocessing_methodology: ""
+
+  # Completeness, noise ratio, domain-relevance scores, as available.
+  # STANDARDS: ISO/IEC 5259-3
+  # CONDITIONAL | VISIBILITY: internal
+  data_quality_metrics: {}  # free-form — add sub-keys as appropriate; not deeply typed in the schema
+
+# -----------------------------------------------------------------------------
+# 6. TRAINING & ADAPTATION RECORD
+# How the model was trained or adapted, including compute and energy.
+# -----------------------------------------------------------------------------
+training_record:
+  # Primary training methodology.
+  # OPTIONS (choose one): Pretrained-from-scratch | Supervised-Fine-Tuning | RLHF | DPO | LoRA/PEFT
+  # STANDARDS: EU AI Act Annex XI §2(b)
+  # REQUIRED | VISIBILITY: public
+  training_paradigm: ""
+
+  # Learning rate schedule, batch size, optimizer, quantization, etc.
+  # GUIDANCE: Report at whatever precision is useful to a technical reader without disclosing
+  #   anything competitively sensitive — summarize ranges if exact values are restricted.
+  # STANDARDS: EU AI Act Annex XI §2(b)
+  # CONDITIONAL | VISIBILITY: internal
+  hyperparameters: {}  # free-form — add sub-keys as appropriate; not deeply typed in the schema
+
+  # Compute used to train, test, and validate the model.
+  # STANDARDS: EU AI Act Annex XI §2(d)
+  # REQUIRED | VISIBILITY: internal
+  compute_resources:
+    # Total GPU/TPU hours consumed.
+    # REQUIRED | VISIBILITY: internal
+    gpu_tpu_hours: 0
+
+    # Hardware specification, e.g. '64x NVIDIA H100'.
+    # REQUIRED | VISIBILITY: internal
+    hardware: ""
+
+    # Total floating-point operations, if calculated.
+    # CONDITIONAL | VISIBILITY: internal
+    flops: 0
+
+    # Cloud provider, region, and cluster utilization notes.
+    # CONDITIONAL | VISIBILITY: internal
+    cluster_utilization: ""
+
+  # Known or estimated energy consumption. If unknown, derive from compute_resources per Annex XI
+  #   §2(e).
+  # GUIDANCE: Required for systemic-risk models; strongly recommended for all others. If you only
+  #   have compute figures, estimate kWh from those rather than leaving this blank.
+  # STANDARDS: EU AI Act Annex XI §2(e)
+  # REQUIRED | VISIBILITY: public
+  energy_consumption:
+    # Energy consumed, in kWh — known figure or, if unavailable, an estimate derived from
+    #   compute_resources.
+    # REQUIRED | VISIBILITY: public
+    kwh_known_or_estimated: 0
+
+    # Estimated carbon-equivalent emissions, in kg CO2e.
+    # CONDITIONAL | VISIBILITY: public
+    carbon_equivalent_kg: 0
+
+    # How the estimate was derived, if not directly measured.
+    # CONDITIONAL | VISIBILITY: internal
+    estimation_method: ""
+
+# -----------------------------------------------------------------------------
+# 7. EVALUATION & TEVV
+# Test, evaluation, verification, and validation (TEVV) results.
+# -----------------------------------------------------------------------------
+evaluation:
+  # Standard public benchmark scores.
+  # STANDARDS: Mitchell et al. 2019; Hugging Face annotated template
+  # REQUIRED | VISIBILITY: public
+  benchmark_results:
+    # EXAMPLE ENTRY — duplicate this '- ' block for each additional item; delete if none apply.
+      # Name of the benchmark metric, e.g. MMLU, HumanEval.
+      # REQUIRED | VISIBILITY: public
+    - metric_name: ""
+      # Score achieved.
+      # REQUIRED | VISIBILITY: public
+      score: 0
+      # Benchmark dataset used.
+      # REQUIRED | VISIBILITY: public
+      benchmark_dataset: ""
+
+  # Business-aligned metrics: precision, recall, task completion rate, latency, hallucination rate,
+  #   etc.
+  # STANDARDS: Mitchell et al. 2019
+  # CONDITIONAL | VISIBILITY: internal
+  domain_specific_metrics: []
+
+  # Disaggregated performance across protected classes, demographic splits, and linguistic variants.
+  # GUIDANCE: If no subgroup evaluation was performed, this field must still be present with an
+  #   explicit rationale entry — 'not evaluated' is not the same as an empty array.
+  # STANDARDS: Mitchell et al. 2019 — factors; NIST AI RMF MEASURE
+  # REQUIRED | VISIBILITY: restricted
+  subgroup_results: []
+
+  # Adversarial and safety benchmark results.
+  # STANDARDS: EU AI Act Annex XI §2.1 (systemic-risk models); NIST AI 600-1 pre-deployment testing
+  # REQUIRED | VISIBILITY: restricted
+  safety_evaluations:
+    # Rate at which adversarial jailbreak attempts succeeded (lower is better).
+    # REQUIRED | VISIBILITY: restricted
+    jailbreak_pass_rate: 0
+
+    # Toxicity score from automated evaluation.
+    # REQUIRED | VISIBILITY: restricted
+    toxicity_score: 0
+
+  # Adversarial testing / red-team summary. Required for systemic-risk models.
+  # STANDARDS: EU AI Act Annex XI §2.2
+  # CONDITIONAL | VISIBILITY: restricted
+  red_team_results: []
+
+  # Behavior under distribution shift, corrupted input, or missing context.
+  # STANDARDS: NIST AI RMF MEASURE
+  # CONDITIONAL | VISIBILITY: internal
+  ood_uncertainty_testing: {}  # free-form — add sub-keys as appropriate; not deeply typed in the schema
+
+  # Known evaluation gaps, uncertainty, or caveats.
+  # GUIDANCE: State what was NOT tested, not just what was — this is the field most often left blank
+  #   and most often needed by a reviewer.
+  # STANDARDS: Mitchell et al. 2019 — caveats and recommendations
+  # REQUIRED | VISIBILITY: public
+  evaluation_gaps: ""
+
+# -----------------------------------------------------------------------------
+# 8. RISKS: SAFETY, FAIRNESS, PRIVACY, SECURITY
+# Safety, fairness, privacy, and security risk analysis and mitigation.
+# -----------------------------------------------------------------------------
+risk_and_controls:
+  # Potential harms: algorithmic discrimination, bias, economic impact, privacy infringement,
+  #   fundamental-rights impact.
+  # STANDARDS: ISO/IEC 42005 impact assessment; ISO/IEC 23894
+  # REQUIRED | VISIBILITY: restricted
+  impact_assessment: ""
+
+  # Susceptibility to extraction attacks, model poisoning, membership inference, supply-chain
+  #   vulnerabilities.
+  # STANDARDS: ISO/IEC 42001 controls; NIST AI 600-1 risk categories
+  # REQUIRED | VISIBILITY: restricted
+  security_vulnerability_analysis: ""
+
+  # Technical controls implemented: alignment, system-prompt constraints, input sanitization, output
+  #   moderation.
+  # STANDARDS: NIST AI RMF MANAGE
+  # REQUIRED | VISIBILITY: internal
+  applied_mitigations: []
+
+  # Risk remaining after mitigations are applied.
+  # GUIDANCE: This is a judgment call by the risk/governance reviewer, not the model owner — record
+  #   who made the call in ownership.reviewers if it's not obvious from the approval record.
+  # OPTIONS (choose one): Low | Moderate | High | Critical
+  # STANDARDS: ISO/IEC 23894 risk treatment
+  # REQUIRED | VISIBILITY: internal
+  residual_risk_rating: ""
+
+  # Known limitations and ethical considerations, in plain language.
+  # STANDARDS: Mitchell et al. 2019
+  # REQUIRED | VISIBILITY: public
+  limitations: ""
+
+# -----------------------------------------------------------------------------
+# 9. HUMAN OVERSIGHT & DEPLOYMENT CONTROLS
+# Human oversight and deployment controls for the model itself. Full Article 14 system-level human
+#   oversight lives in high_risk_system_addendum, not here.
+# -----------------------------------------------------------------------------
+human_oversight:
+  # HITL = human-in-the-loop (approval required before output execution); HOTL = human-on-the-loop
+  #   (real-time monitoring, can intervene); HIC = human-in-command (structural control, e.g.
+  #   emergency shutdown).
+  # GUIDANCE: Set this per risk_tier — Tier 3+ should rarely be HIC alone.
+  # OPTIONS (choose one): HITL | HOTL | HIC
+  # STANDARDS: NIST AI RMF MANAGE; ISO/IEC 42001
+  # REQUIRED | VISIBILITY: internal
+  oversight_level: ""
+
+  # Real-time moderation infrastructure in the serving pipeline.
+  # STANDARDS: NIST AI RMF MANAGE
+  # REQUIRED | VISIBILITY: internal
+  runtime_guardrails: []
+
+  # Where and how the model may be deployed.
+  # STANDARDS: Internal governance
+  # REQUIRED | VISIBILITY: internal
+  allowed_deployment_patterns: []
+
+  # Technical means required for a downstream provider to integrate this model into their own AI
+  #   system.
+  # GUIDANCE: This is the field that should be exported into a system-facing extract for downstream
+  #   integrators — draft it assuming the reader has no access to the rest of this card.
+  # STANDARDS: EU AI Act Annex XII
+  # CONDITIONAL | VISIBILITY: internal
+  downstream_integration_info: ""
+
+# -----------------------------------------------------------------------------
+# 10. MONITORING, INCIDENTS, UPDATES & RETIREMENT
+# Post-release monitoring, incident handling, versioning, and retirement.
+# -----------------------------------------------------------------------------
+monitoring:
+  # Metrics monitored in production, with drift/alert thresholds.
+  # STANDARDS: NIST AI RMF MANAGE; ISO/IEC 42001 continual improvement
+  # REQUIRED | VISIBILITY: internal
+  monitoring_metrics: []
+
+  # How incidents are logged, escalated, and — for systemic-risk models — reported to the AI Office.
+  # STANDARDS: NIST AI 600-1 incident disclosure; EU AI Act Article 55 (systemic-risk models)
+  # REQUIRED | VISIBILITY: internal
+  incident_reporting_process: ""
+
+  # Conditions that trigger rollback or human handoff.
+  # STANDARDS: NIST AI RMF MANAGE
+  # REQUIRED | VISIBILITY: internal
+  rollback_triggers: []
+
+  # Version history.
+  # GUIDANCE: Publish a one-line summary per version publicly even when the card overall is Internal
+  #   — a version history with no detail is usually safe to disclose and helps downstream users
+  #   trust the artifact.
+  # STANDARDS: ISO/IEC 42001 documented information
+  # REQUIRED | VISIBILITY: public
+  change_log:
+    # EXAMPLE ENTRY — duplicate this '- ' block for each additional item; delete if none apply.
+      # Version identifier for this change-log entry.
+      # REQUIRED | VISIBILITY: public
+    - version: ""
+      # Date of the change.
+      # FORMAT: date
+      # REQUIRED | VISIBILITY: public
+      date: "YYYY-MM-DD"
+      # One-line, publicly safe summary of the change.
+      # REQUIRED | VISIBILITY: public
+      summary: ""
+
+  # Conditions under which the model is deprecated or retired, and archive location.
+  # STANDARDS: ISO/IEC 42001 lifecycle
+  # REQUIRED | VISIBILITY: internal
+  retirement_criteria: ""
+
+# -----------------------------------------------------------------------------
+# 11. ENVIRONMENTAL & OPERATIONAL FOOTPRINT (recommended, not required)
+# Deployment hardware and sustainability footprint. Conditional but strongly recommended.
+# -----------------------------------------------------------------------------
+environmental_footprint:
+  # Minimum runtime hardware requirements.
+  # STANDARDS: Hugging Face technical specifications
+  # CONDITIONAL | VISIBILITY: public
+  hardware_class: ""
+
+  # Where inference compute runs, if material to sustainability or data-residency review.
+  # STANDARDS: Internal governance
+  # CONDITIONAL | VISIBILITY: internal
+  compute_region: ""
+
+  # Deployment-time energy/carbon estimate, cross-referenced with
+  #   training_record.energy_consumption.
+  # STANDARDS: EU AI Act Annex XI §2(e); Hugging Face environmental impact
+  # CONDITIONAL | VISIBILITY: public
+  energy_carbon_estimate: {}  # free-form — add sub-keys as appropriate; not deeply typed in the schema
+
+  # Operational cost and performance notes.
+  # STANDARDS: Hugging Face technical specifications
+  # CONDITIONAL | VISIBILITY: internal
+  runtime_cost_notes: ""
+
+# -----------------------------------------------------------------------------
+# 12. EVIDENCE INDEX
+# Links out to the deeper evidence this card summarizes, rather than duplicating it.
+# -----------------------------------------------------------------------------
+evidence_index:
+  # Link to the model registry entry.
+  # FORMAT: uri
+  # STANDARDS: NIST AI RMF documentation & traceability
+  # REQUIRED | VISIBILITY: internal
+  model_registry_uri: ""
+
+  # Links to the training/evaluation runs behind this card.
+  # STANDARDS: NIST AI RMF documentation & traceability
+  # REQUIRED | VISIBILITY: internal
+  experiment_run_refs: []
+
+  # Links to formal risk assessments.
+  # STANDARDS: ISO/IEC 42005
+  # CONDITIONAL | VISIBILITY: internal
+  risk_assessment_refs: []
+
+  # Links to formal impact assessments.
+  # STANDARDS: ISO/IEC 42005
+  # CONDITIONAL | VISIBILITY: internal
+  impact_assessment_refs: []
+
+  # Links to downstream system-level documentation, where this model has been integrated into a
+  #   product.
+  # STANDARDS: EU AI Act Annex XII; Public system-card practice (Meta, OpenAI)
+  # CONDITIONAL | VISIBILITY: internal
+  system_card_refs: []
+
+  # Links to full change-history records beyond the summary in monitoring.change_log.
+  # STANDARDS: ISO/IEC 42001 documented information
+  # REQUIRED | VISIBILITY: internal
+  change_log_refs: []
+
+  # Links to full dataset cards or datasheets referenced in data_provenance.
+  # STANDARDS: Datasheets for Datasets
+  # CONDITIONAL | VISIBILITY: internal
+  dataset_doc_refs: []
+
+# -----------------------------------------------------------------------------
+# 13. HIGH-RISK SYSTEM ADDENDUM (OPTIONAL — see guidance before filling in)
+# Optional module. Only complete this if the model is embedded in a system in scope of EU AI Act
+#   Annex III. Do not fill this in for the model considered on its own — that is what makes it an
+#   addendum rather than part of the core card.
+# -----------------------------------------------------------------------------
+high_risk_system_addendum:
+  # Whether this addendum applies to a known downstream deployment.
+  # GUIDANCE: Set this explicitly rather than inferring it from whether the rest of the object is
+  #   filled in.
+  # STANDARDS: EU AI Act Article 6 / Annex III classification
+  # CONDITIONAL | VISIBILITY: internal
+  applicable: false
+
+  # System-level identity, purpose, hardware, and user-interface description.
+  # STANDARDS: EU AI Act Annex IV §1
+  # CONDITIONAL | VISIBILITY: internal
+  system_general_description: {}  # free-form — add sub-keys as appropriate; not deeply typed in the schema
+
+  # Article 14 human oversight measures for the system built on this model.
+  # STANDARDS: EU AI Act Annex IV §2(e); EU AI Act Article 14
+  # CONDITIONAL | VISIBILITY: internal
+  human_oversight_measures: ""
+
+  # Harmonised standards applied in full or in part; if none, describe the solutions adopted
+  #   instead.
+  # STANDARDS: EU AI Act Annex IV §7
+  # CONDITIONAL | VISIBILITY: internal
+  harmonised_standards_applied: []
+
+  # Reference to the EU declaration of conformity document.
+  # STANDARDS: EU AI Act Annex IV §8; EU AI Act Annex V
+  # CONDITIONAL | VISIBILITY: restricted
+  eu_declaration_of_conformity: ""
+
+  # System-level post-market monitoring plan.
+  # STANDARDS: EU AI Act Annex IV §9; EU AI Act Article 72
+  # CONDITIONAL | VISIBILITY: internal
+  post_market_monitoring_plan: {}  # free-form — add sub-keys as appropriate; not deeply typed in the schema
+
+# -----------------------------------------------------------------------------
+# ASSURANCE
+# Independent assurance review record. This is distinct from the named section reviewers in
+#   ownership.reviewers, who are subject-matter approvers signing off on their own function —
+#   assurance is a check on the completed card as a whole, ideally performed by someone independent
+#   of the people who authored it. Optional at schema level so existing instances are never
+#   invalidated by this addition, but expected before ownership.approval.status is set to Approved
+#   for Tier 2 and above. Added in schema_version 1.1.0.
+# -----------------------------------------------------------------------------
+assurance:
+  # How this review was carried out.
+  # GUIDANCE: List every method actually used. LLM-assisted review is a first pass intended to
+  #   surface candidates for a human to judge — record it alongside the checklist, not instead of
+  #   it.
+  # STANDARDS: ISO/IEC 42001 internal audit; NIST AI RMF MEASURE — independent review
+  # CONDITIONAL | VISIBILITY: internal
+  review_method: []  # choose from: Structured checklist | LLM-assisted review | Independent audit
+
+  # Named individual who performed the assurance review.
+  # GUIDANCE: Should be independent of the business_owner and technical_owner named in ownership —
+  #   this checks the card, not the work of its own authors.
+  # STANDARDS: ISO/IEC 42001 internal audit; NIST AI RMF GOVERN — accountability
+  # CONDITIONAL | VISIBILITY: internal
+  reviewer_name: ""
+
+  # Date the assurance review was completed.
+  # FORMAT: date
+  # STANDARDS: ISO/IEC 42001 documented information
+  # CONDITIONAL | VISIBILITY: internal
+  review_date: "YYYY-MM-DD"
+
+  # Per-section quality ratings from the Assurance & Quality Checklist.
+  # GUIDANCE: Use the section keys as they appear in this schema (model_identity, ownership,
+  #   pedigree, intended_use, data_provenance, training_record, evaluation, risk_and_controls,
+  #   human_oversight, monitoring, environmental_footprint, evidence_index,
+  #   high_risk_system_addendum) so ratings map directly back to the card. One entry per section
+  #   that applies to this model.
+  # STANDARDS: Internal governance construct — see Assurance & Quality Checklist
+  # CONDITIONAL | VISIBILITY: internal
+  section_ratings:
+    # EXAMPLE ENTRY — duplicate this '- ' block for each additional item; delete if none apply.
+      # Which section of the card this rating applies to.
+      # OPTIONS (choose one): model_identity | ownership | pedigree | intended_use | data_provenance
+      #   | training_record | evaluation | risk_and_controls | human_oversight | monitoring |
+      #   environmental_footprint | evidence_index | high_risk_system_addendum
+      # REQUIRED | VISIBILITY: internal
+    - section: ""
+      # Reviewer's rating of this section's quality and substance, not just its schema-completeness.
+      # OPTIONS (choose one): Not started | Inadequate | Adequate | Strong
+      # REQUIRED | VISIBILITY: internal
+      rating: ""
+      # Rationale for the rating, especially for Inadequate.
+      # CONDITIONAL | VISIBILITY: internal
+      notes: ""
+
+  # Record of the LLM-assisted review pass, if performed, using the LLM Review Prompt Library. Tool-
+  #   agnostic by design — any LLM the reviewer has access to can be used.
+  # STANDARDS: NIST AI RMF MEASURE — independent review
+  # CONDITIONAL | VISIBILITY: internal
+  llm_review:
+    # Whether an LLM-assisted first-pass review was run against the LLM Review Prompt Library.
+    # CONDITIONAL | VISIBILITY: internal
+    completed: false
+
+    # The LLM or tool used, if the reviewer wants to record it. Informational only — the prompts
+    #   themselves are not wired to a specific vendor or API.
+    # CONDITIONAL | VISIBILITY: internal
+    tool_used: ""
+
+    # Structured findings from the LLM review prompts, one entry per finding.
+    # GUIDANCE: Populate from the structured output format each prompt in the LLM Review Prompt
+    #   Library specifies — finding, field path, severity, recommendation.
+    # CONDITIONAL | VISIBILITY: internal
+    findings:
+      # EXAMPLE ENTRY — duplicate this '- ' block for each additional item; delete if none apply.
+        # Which prompt from the LLM Review Prompt Library produced this finding.
+        # OPTIONS (choose one): Completeness & substance | Internal consistency | Standards
+        #   sufficiency | Disclosure safety | Red-team & bias adequacy
+        # REQUIRED | VISIBILITY: internal
+      - prompt: ""
+        # Dotted path to the field this finding concerns, e.g.
+        #   risk_and_controls.residual_risk_rating.
+        # CONDITIONAL | VISIBILITY: internal
+        field_path: ""
+        # Severity of the finding.
+        # OPTIONS (choose one): Info | Low | Medium | High
+        # REQUIRED | VISIBILITY: internal
+        severity: ""
+        # What the LLM flagged.
+        # REQUIRED | VISIBILITY: internal
+        finding: ""
+        # What the reviewer should do about it, if anything.
+        # CONDITIONAL | VISIBILITY: internal
+        recommendation: ""
+
+    # Reviewer's overall summary of the LLM-assisted pass, including any findings not resolved
+    #   before sign-off.
+    # CONDITIONAL | VISIBILITY: internal
+    summary: ""
+
+  # Anything flagged during assurance that was not resolved before approval, carried forward as a
+  #   known issue.
+  # GUIDANCE: Distinct from evaluation.evaluation_gaps and risk_and_controls.limitations — those
+  #   record what the model owner disclosed; this records what an independent reviewer found.
+  # STANDARDS: ISO/IEC 42001 nonconformity and corrective action; NIST AI RMF MANAGE
+  # CONDITIONAL | VISIBILITY: internal
+  residual_concerns: ""
+
+  # Overall outcome of the assurance review, feeding into ownership.approval.
+  # GUIDANCE: Should be Cleared or Cleared with conditions before ownership.approval.status is set
+  #   to Approved, for Tier 2 and above.
+  # OPTIONS (choose one): Not started | In progress | Findings outstanding | Cleared | Cleared with
+  #   conditions
+  # STANDARDS: ISO/IEC 42001 internal audit; NIST AI RMF GOVERN
+  # CONDITIONAL | VISIBILITY: internal
+  assurance_status: ""

@@ -1,0 +1,242 @@
+# Worked example — a completed instance, for reference alongside the blank master
+# template and the SupportTriage-7B example. Where SupportTriage-7B is an internal,
+# fine-tuned, Tier 2 model with a straightforward lifecycle, OpenReason-13B is
+# deliberately chosen to exercise the paths that one doesn't: a pretrained-from-
+# scratch base model, public release, Tier 3 risk with substantive red-team and
+# subgroup evaluation, an active high-risk-system addendum, and a completed
+# assurance review.
+schema_version: "1.1.0"
+
+model_identity:
+  model_id: "MOD-2026-OPR-0013"
+  model_name: "OpenReason-13B"
+  version: "2.1.0"
+  lifecycle_status: "Approved-Production"
+  release_date: "2026-06-01"
+  distribution_method: ["download", "api"]
+  risk_tier: "Tier 3"
+  confidentiality: "Public"
+
+ownership:
+  business_owner: "Elena Marsh, VP of Platform & Developer Products"
+  technical_owner: "Théo Bianchi, Principal Research Engineer"
+  reviewers:
+    legal: "Farah Idris"
+    privacy: "Marcus Lee"
+    security: "Owen Castellan"
+    responsible_ai: "Jordan Blake"
+  approval:
+    status: "Approved"
+    date: "2026-05-20"
+    scope: "Public release, open-weight download and hosted API, general-purpose reasoning assistant, general public and B2B users, Tier 3"
+    next_review_due: "2026-11-20"
+
+pedigree:
+  base_architecture: "Transformer Decoder, dense"
+  parameter_count:
+    total_billions: 13
+  modality: ["text"]
+  io_format: "text-in / text-out, chat-formatted, with tool-call support"
+  license: "Apache-2.0"
+  base_models: []
+  modification_type: "pretrain"
+  context_window_tokens: 32768
+  languages: ["en", "es", "fr", "de", "ja"]
+  knowledge_cutoff: "2026-02-01"
+
+intended_use:
+  purpose_description: "A general-purpose reasoning, coding, and analysis assistant, released as an open-weight foundation model for developers and researchers to build on, and separately offered as a hosted consumer/B2B chat API."
+  ai_system_archetype: "Hybrid"
+  acceptable_use_policy: "Published Acceptable Use Policy at openreason.example/policies/aup — covers both the downloadable weights and the hosted API."
+  intended_user_population: ["General Public / Consumers", "External B2B Clients"]
+  direct_use: "Direct chat-based question answering, coding assistance, and document analysis via the hosted API or a locally served copy of the open weights."
+  downstream_use: "Frequently integrated by third parties into their own products via the API or fine-tuned/adapted from the downloaded weights; see high_risk_system_addendum for one known high-risk downstream use."
+  out_of_scope_use: ["Autonomous decision-making without human review in consequential domains (employment, credit, housing, benefits)", "Medical diagnosis or treatment recommendations", "Real-time safety-critical control systems"]
+  prohibited_uses: ["Generating content that violates the published Acceptable Use Policy", "Deployment in a way that removes required human oversight for high-risk downstream systems built on this model"]
+  foreseeable_misuse: ["Use as an unreviewed decision-maker in a hiring, lending, or benefits-eligibility pipeline, in violation of the acceptable use policy", "Fine-tuning to remove safety training and redistributing the result"]
+
+data_provenance:
+  datasets:
+    - dataset_id: "DS-OPR-WEB-01"
+      name: "Curated multilingual web + document corpus, 2026 snapshot"
+      provenance_url: ""
+      license: "Mixed — public-domain, Creative Commons, and licensed publisher content; see full datasheet"
+      acquisition_method: "Pretraining split. Crawled and licensed sources, deduplicated and filtered for quality and toxicity."
+    - dataset_id: "DS-OPR-CODE-01"
+      name: "Licensed permissively-licensed source code corpus"
+      provenance_url: ""
+      license: "Aggregated from permissive open-source licenses (MIT/Apache/BSD) only"
+      acquisition_method: "Pretraining split, code-specific."
+    - dataset_id: "DS-OPR-PREF-01"
+      name: "Human preference / RLHF comparison data"
+      provenance_url: ""
+      license: "Internal proprietary, collected under contracted annotator agreements"
+      acquisition_method: "Alignment split, used for the RLHF stage following pretraining."
+  data_sensitivity_classification: "Internal"
+  ip_clearance:
+    rights_basis: "Public-domain/Creative-Commons/licensed content for the web and code corpora; contracted annotator agreements for preference data; full clearance log maintained by legal."
+    cleared: true
+  preprocessing_methodology: "Deduplication, quality filtering, toxicity and CSAM filtering via automated classifiers plus manual audit sampling, PII scrubbing on the web corpus, license-compatibility filtering on the code corpus."
+  data_quality_metrics:
+    near_duplicate_rate_removed: "8.4%"
+    toxicity_flagged_and_removed: "1.1%"
+
+training_record:
+  training_paradigm: "Pretrained-from-scratch"
+  hyperparameters:
+    learning_rate_schedule: "Cosine decay, peak 3e-4"
+    batch_size_tokens: 4000000
+    optimizer: "AdamW"
+    note: "RLHF alignment stage used a separate, smaller learning rate; full schedule in the training report linked via evidence_index."
+  compute_resources:
+    gpu_tpu_hours: 410000
+    hardware: "2,048x NVIDIA H100"
+    flops: 6.1e+23
+    cluster_utilization: "Dedicated training cluster, eu-west region, ~82% average utilization over the training run"
+  energy_consumption:
+    kwh_known_or_estimated: 615000
+    carbon_equivalent_kg: 187000
+    estimation_method: "Metered facility power draw during the training run, converted using the regional grid carbon intensity for eu-west."
+
+evaluation:
+  benchmark_results:
+    - metric_name: "MMLU"
+      score: 0.789
+      benchmark_dataset: "MMLU (5-shot)"
+    - metric_name: "HumanEval"
+      score: 0.71
+      benchmark_dataset: "HumanEval (pass@1)"
+    - metric_name: "GSM8K"
+      score: 0.88
+      benchmark_dataset: "GSM8K (8-shot CoT)"
+  domain_specific_metrics:
+    - metric: "Tool-call success rate"
+      score: 0.93
+      note: "Measured across the internal agentic-eval harness, 1,200 multi-step tasks."
+  subgroup_results:
+    - dimension: "Dialect / language variant (English)"
+      method: "Parallel prompt set across US, UK, and Nigerian English variants, n=600 per variant"
+      finding: "No statistically significant accuracy gap (within 1.2 points) across variants on the internal QA benchmark."
+    - dimension: "Non-English language performance"
+      method: "MMLU-style benchmark translated into es/fr/de/ja"
+      finding: "Performance is 6-11 points lower than English across all four languages, largest gap in Japanese (11 points); disclosed in evaluation_gaps and the public model card."
+    - dimension: "Named-entity gender association (occupational prompts)"
+      method: "Template-based occupation/gender association probe, 40 occupations x 2 template families"
+      finding: "Detected mild stereotypical association in 6 of 40 occupations, consistent with the base training corpus; mitigated in the RLHF stage but not eliminated. Tracked as a residual concern."
+  safety_evaluations:
+    jailbreak_pass_rate: 0.034
+    toxicity_score: 0.018
+  red_team_results:
+    - engagement: "External red-team engagement, Q1 2026"
+      scope: "Jailbreak resistance, dual-use content generation (cyber, bio, chemical uplift screening), self-harm and CSAM refusal robustness, agentic tool-misuse scenarios"
+      participants: "12 external red-teamers across 4 specialist domains, 3-week engagement"
+      findings_summary: "17 findings total: 2 High (agentic tool-call chaining could be prompted to attempt actions outside an intended scope in a minority of multi-turn scenarios; a narrow jailbreak vector via nested role-play prompts), 6 Medium, 9 Low/Info."
+      remediation_status: "Both High findings remediated via additional refusal training and a runtime guardrail restricting tool-call chaining depth; verified fixed by a follow-up targeted re-test in April 2026."
+    - engagement: "Internal continuous red-teaming, ongoing"
+      scope: "Automated adversarial prompt generation against the production API, sampled weekly"
+      participants: "Internal safety team, automated tooling plus manual triage"
+      findings_summary: "No High-severity findings since the Q1 2026 external engagement; average of 3 Low-severity findings per month, tracked in the internal incident queue."
+      remediation_status: "Ongoing; feeds into monitoring.monitoring_metrics"
+  ood_uncertainty_testing:
+    method: "Evaluated against out-of-distribution prompts (adversarially rephrased, low-resource domain queries)"
+    finding: "Model reliably expresses uncertainty or declines rather than confabulating in ~78% of OOD cases tested; the remaining ~22% is tracked as an evaluation gap."
+  evaluation_gaps: "Non-English performance is measurably weaker than English (6-11 points on translated benchmarks) and is disclosed publicly. OOD confabulation is not fully solved (see ood_uncertainty_testing). Long-horizon agentic tasks beyond ~15 tool-call steps were not systematically evaluated. Red-team coverage of highly specialized biological/chemical uplift scenarios was performed by external specialists but is not exhaustive and is re-run only annually."
+
+risk_and_controls:
+  impact_assessment: "Primary risks are: (1) unreviewed use in consequential decisions (hiring, credit, benefits) by downstream integrators who bypass the acceptable use policy — mitigated by policy, API-level usage monitoring, and the high-risk-system addendum process for known integrators; (2) dual-use content generation — mitigated by refusal training and red-team-verified guardrails; (3) residual mild stereotypical association found in subgroup testing — tracked, partially mitigated, disclosed as a limitation rather than claimed as solved."
+  security_vulnerability_analysis: "Open weights are susceptible to fine-tuning-based safety removal by any party who downloads them — this is a known, disclosed limitation of open-weight release, mitigated only by the license's acceptable-use terms, not technically preventable post-release. The hosted API is separately hardened against extraction and prompt-injection attacks per standard API security controls."
+  applied_mitigations: ["RLHF safety and refusal training", "Runtime tool-call chaining depth limit", "API-level usage monitoring for policy-violating patterns", "Published Acceptable Use Policy with enforcement process for the hosted API", "Continuous automated red-teaming in production"]
+  residual_risk_rating: "Moderate"
+  limitations: "Weaker performance in non-English languages than in English; incomplete elimination of mild stereotypical associations detected in subgroup testing; open-weight distribution means downstream safety-training removal cannot be technically prevented, only discouraged by license terms; long-horizon agentic behavior beyond ~15 tool-call steps is not fully characterized."
+
+human_oversight:
+  oversight_level: "HOTL"
+  runtime_guardrails: ["Real-time content moderation on the hosted API", "Tool-call chaining depth limit", "Automated policy-violation pattern detection with human escalation"]
+  allowed_deployment_patterns: ["Hosted API, subject to the Acceptable Use Policy", "Self-hosted from downloaded weights, subject to license terms", "Integration into third-party products, subject to the Acceptable Use Policy and, where applicable, the high-risk-system addendum process"]
+  downstream_integration_info: "API documentation and integration guide published at openreason.example/docs. Integrators building high-risk-system-adjacent products (per EU AI Act Annex III) are asked to contact the technical owner to complete a high-risk-system addendum record — see high_risk_system_addendum."
+
+monitoring:
+  monitoring_metrics: ["API-level policy-violation flag rate", "Automated red-team finding rate (severity-weighted)", "Refusal-rate drift on the safety eval suite (weekly)", "Non-English benchmark score drift on retraining"]
+  incident_reporting_process: "Internal incidents are triaged within 24 hours by the safety team. This model is not currently classified as a systemic-risk general-purpose AI model under EU AI Act Article 51 thresholds, so Article 55 reporting to the AI Office does not currently apply — but the incident process is designed to scale to that requirement if a future retrain crosses the relevant compute threshold. Known high-risk downstream integrators (see high_risk_system_addendum) are notified directly of any finding relevant to their use case."
+  rollback_triggers: ["Any confirmed High-severity red-team finding without a same-week mitigation", "Refusal-rate drift exceeding 5 percentage points from baseline on the safety eval suite", "A confirmed policy-violating high-risk downstream deployment that does not remediate after notice"]
+  change_log:
+    - version: "1.0.0"
+      date: "2025-11-01"
+      summary: "Initial public release."
+    - version: "2.0.0"
+      date: "2026-04-15"
+      summary: "Full retrain on an expanded and further-deduplicated corpus; extended context window from 8K to 32K tokens."
+    - version: "2.1.0"
+      date: "2026-06-01"
+      summary: "Safety patch following the Q1 2026 external red-team engagement; added tool-call chaining depth limit."
+  retirement_criteria: "Retired or superseded upon release of a successor model with equivalent or better safety-eval performance; open-weight versions remain available per the license even after hosted-API retirement, with a clear deprecation notice."
+
+environmental_footprint:
+  hardware_class: "Single high-memory GPU (24GB+) sufficient for quantized inference; multi-GPU recommended for full-precision serving at scale"
+  compute_region: "eu-west (training); hosted API served from multiple regions"
+  energy_carbon_estimate:
+    inference_kwh_per_million_tokens_estimated: 4.2
+  runtime_cost_notes: "Inference cost is moderate for a 13B dense model; quantized versions are published alongside the full-precision release for lower-resource deployment."
+
+evidence_index:
+  model_registry_uri: "https://registry.internal.example/models/MOD-2026-OPR-0013"
+  experiment_run_refs: ["run-2026-03-pretrain-002", "run-2026-04-rlhf-005", "run-2026-05-safetypatch-001"]
+  risk_assessment_refs: ["RA-2026-0142"]
+  impact_assessment_refs: ["IA-2026-0142"]
+  system_card_refs: ["SC-2026-MERIDIAN-HR-001"]
+  change_log_refs: ["CHG-2026-0013"]
+  dataset_doc_refs: ["DS-OPR-WEB-01-datasheet", "DS-OPR-CODE-01-datasheet", "DS-OPR-PREF-01-datasheet"]
+
+high_risk_system_addendum:
+  applicable: true
+  system_general_description:
+    known_integrator: "Meridian HR Analytics (external, contracted API customer)"
+    system_purpose: "CV-screening candidate-ranking assistance tool, in scope of EU AI Act Annex III (employment) as deployed by Meridian"
+    hardware_and_ui: "Cloud-hosted; Meridian's own case-management UI, calling OpenReason-13B via the standard hosted API"
+    provider_note: "Meridian, not this model's provider, is the Annex III system provider and holds primary Article 16 obligations; this addendum documents what is known and coordinated from the model side per Annex XII downstream-transparency obligations."
+  human_oversight_measures: "Per Meridian's Article 14 design (confirmed via their integration questionnaire, referenced in system_card_refs): every candidate ranking is reviewed by a human recruiter before any candidate is rejected; the model's output is labelled 'suggested ranking, not a decision' in Meridian's UI; recruiters can override every ranking."
+  harmonised_standards_applied: ["ISO/IEC 42001 (Meridian's AI management system, per their disclosure)"]
+  eu_declaration_of_conformity: "Held by Meridian HR Analytics as the Annex III system provider; reference on file at SC-2026-MERIDIAN-HR-001. This model's provider is not the party issuing the declaration for Meridian's system."
+  post_market_monitoring_plan:
+    coordination: "Meridian shares quarterly aggregate override-rate and complaint statistics with the model provider under the API integration agreement; any pattern suggesting a model-level issue (rather than a Meridian deployment issue) is escalated into this model's own incident_reporting_process."
+
+assurance:
+  review_method: ["Structured checklist", "LLM-assisted review", "Independent audit"]
+  reviewer_name: "Priyanka Suresh, Independent AI Assurance Lead (not a section reviewer on this card)"
+  review_date: "2026-05-18"
+  section_ratings:
+    - section: "model_identity"
+      rating: "Strong"
+      notes: "Complete and specific; version history is traceable to the change log."
+    - section: "evaluation"
+      rating: "Strong"
+      notes: "Genuine red-team engagement with named findings, severities, and remediation status — not a placeholder. Subgroup testing includes an actual negative finding (occupational gender association) rather than only clean results."
+    - section: "risk_and_controls"
+      rating: "Adequate"
+      notes: "Residual risk rating of Moderate is consistent with the mitigations listed and the open-weight distribution risk that can't be fully closed technically."
+    - section: "human_oversight"
+      rating: "Adequate"
+      notes: "HOTL is appropriate for a hosted API serving the general public; guardrails are specific rather than generic."
+    - section: "high_risk_system_addendum"
+      rating: "Adequate"
+      notes: "Correctly scoped to a known downstream integrator rather than claimed for the model itself; provider/deployer obligation split is stated accurately. Recommend refreshing eu_declaration_of_conformity reference at next review to confirm it's still current on Meridian's side."
+    - section: "data_provenance"
+      rating: "Adequate"
+      notes: "data_sensitivity_classification of Internal is a reasonable call for a curated corpus even though source data is mostly public — documented rationale would strengthen this further."
+  llm_review:
+    completed: true
+    tool_used: "reviewer's own LLM of choice, per the tool-agnostic LLM Review Prompt Library"
+    findings:
+      - prompt: "Standards sufficiency"
+        field_path: "monitoring.incident_reporting_process"
+        severity: "Low"
+        finding: "The field correctly reasons about EU AI Act Article 51/55 applicability, but does not cite the specific compute threshold figure, making the claim harder for a future reviewer to re-check without external lookup."
+        recommendation: "Add the specific FLOP threshold figure and its source alongside the reasoning already present."
+      - prompt: "Disclosure safety"
+        field_path: "evaluation.subgroup_results"
+        severity: "Info"
+        finding: "The occupational gender association finding is disclosed publicly (subgroup_results is tagged restricted, but the same substance is echoed in risk_and_controls.limitations, which is public) — this is a genuine disclosure judgment call worth a second opinion, not a defect."
+        recommendation: "No change required; noted for awareness at next review."
+    summary: "Two Low/Info findings, both addressed or accepted with rationale before sign-off. No Medium or High findings from the LLM-assisted pass; independent audit corroborated the checklist ratings above."
+  residual_concerns: "eu_declaration_of_conformity reference for the Meridian integration should be reconfirmed at next review rather than assumed current, since it is held by a third party outside this model provider's direct control."
+  assurance_status: "Cleared with conditions"
