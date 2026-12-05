@@ -65,12 +65,12 @@ from jsonschema import Draft7Validator
 # --------------------------------------------------------------------------- #
 
 def load_schema(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
 def load_instance(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         if path.endswith((".yaml", ".yml")):
             return yaml.safe_load(f)
         return json.load(f)
@@ -122,9 +122,9 @@ def cmd_prepare(args):
     if not lib_path.exists():
         print(f"Prompt library not found at {lib_path}. Pass --prompt-library if it's elsewhere.")
         sys.exit(1)
-    prompts = parse_prompt_library(lib_path.read_text())
+    prompts = parse_prompt_library(lib_path.read_text(encoding="utf-8"))
 
-    instance_text = Path(args.instance).read_text()
+    instance_text = Path(args.instance).read_text(encoding="utf-8")
     is_yaml = args.instance.endswith((".yaml", ".yml"))
 
     out_dir = Path(args.out_dir)
@@ -145,7 +145,7 @@ def cmd_prepare(args):
                               "is the primary input for this check.)"),
         )
         p = out_dir / f"{slug}.prompt.txt"
-        p.write_text(filled)
+        p.write_text(filled, encoding="utf-8", newline="\n")
         written.append(p)
 
     print(f"\nWrote {len(written)} ready-to-paste prompt file(s) to {out_dir}/:")
@@ -179,10 +179,10 @@ def cmd_record(args):
 
     out_path = args.out or args.instance
     if args.instance.endswith((".yaml", ".yml")) or (args.out and args.out.endswith((".yaml", ".yml"))):
-        with open(out_path, "w") as f:
+        with open(out_path, "w", encoding="utf-8", newline="\n") as f:
             yaml.safe_dump(instance, f, sort_keys=False, allow_unicode=True, width=100)
     else:
-        with open(out_path, "w") as f:
+        with open(out_path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(instance, f, indent=2, ensure_ascii=False)
 
     print(f"\nWrote assurance findings into {out_path}.")

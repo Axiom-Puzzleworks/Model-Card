@@ -58,12 +58,12 @@ SECTION_ORDER = list(SECTION_TITLES.keys())
 # --------------------------------------------------------------------------- #
 
 def load_schema(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
 def load_instance(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         if str(path).endswith((".yaml", ".yml")):
             return yaml.safe_load(f)
         return json.load(f)
@@ -452,14 +452,14 @@ def main():
     written = []
     if "md" in formats:
         p = out_dir / f"{stem}.card.md"
-        p.write_text(render_markdown(schema, instance))
+        p.write_text(render_markdown(schema, instance), encoding="utf-8", newline="\n")
         written.append(p)
     if "json" in formats:
         p = out_dir / f"{stem}.card.json"
-        p.write_text(render_json_full(instance))
+        p.write_text(render_json_full(instance), encoding="utf-8", newline="\n")
         written.append(p)
         pp = out_dir / f"{stem}.card.public.json"
-        pp.write_text(render_json_public(schema, instance))
+        pp.write_text(render_json_public(schema, instance), encoding="utf-8", newline="\n")
         written.append(pp)
     if "docx" in formats:
         p = out_dir / f"{stem}.card.docx"

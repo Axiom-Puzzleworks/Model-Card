@@ -18,7 +18,7 @@ from jsonschema import Draft7Validator
 
 
 def load_instance(path):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         if path.endswith((".yaml", ".yml")):
             return yaml.safe_load(f)
         return json.load(f)
@@ -30,7 +30,7 @@ def main():
     ap.add_argument("--schema", default="model-card.schema.json", help="Path to the schema (default: model-card.schema.json in the current directory)")
     args = ap.parse_args()
 
-    with open(args.schema) as f:
+    with open(args.schema, encoding="utf-8") as f:
         schema = json.load(f)
 
     instance = load_instance(args.instance)

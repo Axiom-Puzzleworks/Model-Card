@@ -75,6 +75,8 @@ scripts/build.py  ──►  *.card.docx, *.card.xlsx, *.card.md, *.card.json, *
 
 ## Quick Start
 
+On Windows the command is `python` rather than `python3`.
+
 ```bash
 # 1. Validate a filled instance against the schema
 python3 scripts/validate.py instances/your-model.instance.yaml

@@ -5,6 +5,26 @@ numbers refer to `schema_version` in `model-card.schema.json`; the rest of the
 toolkit (scripts, templates, and guidance documents) is versioned alongside it,
 since they're all generated from or written against that schema.
 
+## [1.1.1] — 2026-12-05
+
+Tooling only. The schema is unchanged and `schema_version` stays at 1.1.0.
+
+### Fixed
+
+- `scripts/validate.py`, `scripts/build.py` and `scripts/assure.py` now read
+  and write every file as UTF-8 explicitly, instead of using the platform
+  default encoding. On Windows the default (cp1252) misread the em dash in
+  the `## Prompt n — Name` headings of `LLM_Review_Prompt_Library.md`, so
+  `assure.py prepare` failed with "found 0 prompt headings".
+- `build.py` and `assure.py` write text outputs with LF line endings on every
+  platform, so a build on Windows produces the same bytes as the committed
+  files in `examples/`.
+
+### Changed
+
+- README Quick Start notes that on Windows the command is `python`, not
+  `python3`.
+
 ## [1.1.0] — 2026-08-01
 
 ### Added
