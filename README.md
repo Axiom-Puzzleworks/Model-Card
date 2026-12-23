@@ -9,6 +9,10 @@ Annex IV addendum if the model is embedded in a high-risk system). See
 `Model_Card_Program_Design_Record.docx` for the full standards basis and design
 rationale.
 
+## Where this is published
+
+Axiom Verity, an independent AI governance research lab, describes this template system and the governance problem it addresses: [Model-Card](https://axiom-verity.com/projects/model-card).
+
 ## Start Here, By Role
 
 **Completing a card for your own model.** Copy `model-card.instance.yaml` (or,
